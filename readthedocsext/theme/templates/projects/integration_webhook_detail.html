@@ -1,6 +1,6 @@
 {% extends "projects/integration_list.html" %}
 
-{% load i18n %}
+{% load trans blocktrans from i18n %}
 
 {% block project_edit_content_subheader %}
   <div class="ui breadcrumb">
@@ -9,6 +9,20 @@
 {% endblock project_edit_content_subheader %}
 
 {% block project_edit_content %}
+  {% if integration.integration_type == "github_webhook" and project.is_github_project %}
+    <div class="ui warning message">
+      <div class="header">{% trans "This webhook is part of our old GitHub integration" %}</div>
+      {% url "migrate_to_github_app" as migrate_url %}
+      <p>
+        {% blocktrans trimmed %}
+          Projects connected to our GitHub App don't need a webhook,
+          and get features like the build overview comment on pull requests.
+          <a href="{{ migrate_url }}">Migrate this project to our GitHub App</a>.
+        {% endblocktrans %}
+      </p>
+    </div>
+  {% endif %}
+
   {% if integration.has_sync %}
     {% if integration.can_sync %}
       <p>
