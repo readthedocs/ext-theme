@@ -82,6 +82,15 @@
     {% endblocktrans %}
     {% include "includes/components/config_label.html" with icon="fa-duotone fa-user-gear" popup=popup %}
   {% endif %}
+
+  {% if object.integration_type == "github_webhook" and project.is_github_project %}
+    {% trans "Old integration" as text %}
+    {% blocktrans trimmed asvar popup %}
+      Projects connected to our GitHub App don't need this webhook
+    {% endblocktrans %}
+    {% url "migrate_to_github_app" as url %}
+    {% include "includes/components/config_label.html" with classes="orange" icon="fa-solid fa-circle-exclamation" text=text popup=popup url=url %}
+  {% endif %}
 {% endblock list_item_header %}
 
 {% block list_item_meta_items %}
