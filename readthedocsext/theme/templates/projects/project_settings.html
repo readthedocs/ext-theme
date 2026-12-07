@@ -16,143 +16,161 @@
 {% block project_edit_content %}
   {# A to-do list for getting a project set up. It only has the steps this project can do, and goes away once they are done. #}
   {% if show_setup_checklist %}
-    <h3 class="ui small header">{% trans "Finish setting up" %}</h3>
-    <table class="ui very basic compact stacking table">
-      <tbody>
+    <div class="ui segment">
+      <div class="ui middle aligned grid">
+        <div class="twelve wide column">
+          <h3 class="ui small header">
+            {% trans "Finish setting up" %}
+            <div class="sub header">
+              {% trans "This list goes away once every step is done, or when you dismiss it." %}
+            </div>
+          </h3>
+        </div>
+        <div class="four wide right aligned column">
+          <form method="post"
+                action="{% url "projects_overview_settings" project.slug %}">
+            {% csrf_token %}
+            <button class="ui mini basic button" type="submit">{% trans "Dismiss" %}</button>
+          </form>
+        </div>
+      </div>
+      <table class="ui very basic compact stacking table">
+        <tbody>
 
-        {# Direct upload projects are never built here, so they start with a token to upload with instead of a repository #}
-        {% if "token" in setup_steps %}
-          <tr class="middle aligned">
-            <td>
-              <div class="ui tiny truncating header">
-                <i class="fa-duotone {% if setup_steps.token %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
-                <div class="content">
-                  <a href="{% url "projects_tokens" project.slug %}">{% trans "Create an API token" %}</a>
-                  <div class="sub header">{% trans "Your build uses it to upload documentation" %}</div>
+          {# Direct upload projects are never built here, so they start with a token to upload with instead of a repository #}
+          {% if "token" in setup_steps %}
+            <tr class="middle aligned">
+              <td>
+                <div class="ui tiny truncating header">
+                  <i class="fa-duotone {% if setup_steps.token %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
+                  <div class="content">
+                    <a href="{% url "projects_tokens" project.slug %}">{% trans "Create an API token" %}</a>
+                    <div class="sub header">{% trans "Your build uses it to upload documentation" %}</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="right aligned">
-              {% if not setup_steps.token %}
-                <a class="ui basic primary label"
-                   href="{% url "projects_tokens" project.slug %}">{% trans "Create a token" %}</a>
-              {% endif %}
-            </td>
-          </tr>
-        {% endif %}
+              </td>
+              <td class="right aligned">
+                {% if not setup_steps.token %}
+                  <a class="ui basic primary label"
+                     href="{% url "projects_tokens" project.slug %}">{% trans "Create a token" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
 
-        {% if "upload" in setup_steps %}
-          <tr class="middle aligned">
-            <td>
-              <div class="ui tiny truncating header">
-                <i class="fa-duotone {% if setup_steps.upload %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
-                <div class="content">
-                  <a href="https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html">{% trans "Upload your documentation" %}</a>
-                  <div class="sub header">{% trans "Publish a version you built yourself" %}</div>
+          {% if "upload" in setup_steps %}
+            <tr class="middle aligned">
+              <td>
+                <div class="ui tiny truncating header">
+                  <i class="fa-duotone {% if setup_steps.upload %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
+                  <div class="content">
+                    <a href="https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html">{% trans "Upload your documentation" %}</a>
+                    <div class="sub header">{% trans "Publish a version you built yourself" %}</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="right aligned">
-              {% if not setup_steps.upload %}
-                <a class="ui basic primary label"
-                   href="https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html">{% trans "See how to upload" %}</a>
-              {% endif %}
-            </td>
-          </tr>
-        {% endif %}
+              </td>
+              <td class="right aligned">
+                {% if not setup_steps.upload %}
+                  <a class="ui basic primary label"
+                     href="https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html">{% trans "See how to upload" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
 
-        {% if "repository" in setup_steps %}
-          <tr class="middle aligned">
-            <td>
-              <div class="ui tiny truncating header">
-                <i class="fa-duotone {% if setup_steps.repository %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
-                <div class="content">
-                  <a href="{% url "projects_integrations" project.slug %}">{% trans "Connect your repository" %}</a>
-                  <div class="sub header">{% trans "Build your documentation every time you push" %}</div>
+          {% if "repository" in setup_steps %}
+            <tr class="middle aligned">
+              <td>
+                <div class="ui tiny truncating header">
+                  <i class="fa-duotone {% if setup_steps.repository %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
+                  <div class="content">
+                    <a href="{% url "projects_integrations" project.slug %}">{% trans "Connect your repository" %}</a>
+                    <div class="sub header">{% trans "Build your documentation every time you push" %}</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="right aligned">
-              {% if not setup_steps.repository %}
-                <a class="ui basic primary label"
-                   href="{% url "projects_integrations" project.slug %}">{% trans "Add an integration" %}</a>
-              {% endif %}
-            </td>
-          </tr>
-        {% endif %}
+              </td>
+              <td class="right aligned">
+                {% if not setup_steps.repository %}
+                  <a class="ui basic primary label"
+                     href="{% url "projects_integrations" project.slug %}">{% trans "Add an integration" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
 
-        {% if "build" in setup_steps %}
-          <tr class="middle aligned">
-            <td>
-              <div class="ui tiny truncating header">
-                <i class="fa-duotone {% if setup_steps.build %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
-                <div class="content">
-                  <a href="{% url "builds_project_list" project.slug %}">{% trans "Build your documentation" %}</a>
-                  <div class="sub header">{% trans "A passing build puts your documentation online" %}</div>
+          {% if "build" in setup_steps %}
+            <tr class="middle aligned">
+              <td>
+                <div class="ui tiny truncating header">
+                  <i class="fa-duotone {% if setup_steps.build %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
+                  <div class="content">
+                    <a href="{% url "builds_project_list" project.slug %}">{% trans "Build your documentation" %}</a>
+                    <div class="sub header">{% trans "A passing build puts your documentation online" %}</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="right aligned">
-              {% if setup_steps.build %}
-              {% elif project.builds.exists %}
-                <a class="ui basic primary label"
-                   href="{% url "builds_project_list" project.slug %}">{% trans "Fix build errors" %}</a>
-              {% else %}
-                {# The build list has no build button while it is empty, the version list does #}
-                <a class="ui basic primary label"
-                   href="{% url "projects_detail" project.slug %}">{% trans "Start a build" %}</a>
-              {% endif %}
-            </td>
-          </tr>
-        {% endif %}
+              </td>
+              <td class="right aligned">
+                {% if setup_steps.build %}
+                {% elif project.builds.exists %}
+                  <a class="ui basic primary label"
+                     href="{% url "builds_project_list" project.slug %}">{% trans "Fix build errors" %}</a>
+                {% else %}
+                  {# The build list has no build button while it is empty, the version list does #}
+                  <a class="ui basic primary label"
+                     href="{% url "projects_detail" project.slug %}">{% trans "Start a build" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
 
-        {% if "pull_request_builds" in setup_steps %}
-          <tr class="middle aligned">
-            <td>
-              <div class="ui tiny truncating header">
-                <i class="fa-duotone {% if setup_steps.pull_request_builds %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
-                <div class="content">
-                  <a href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request builds" %}</a>
-                  <div class="sub header">{% trans "Preview changes before you merge" %}</div>
+          {% if "pull_request_builds" in setup_steps %}
+            <tr class="middle aligned">
+              <td>
+                <div class="ui tiny truncating header">
+                  <i class="fa-duotone {% if setup_steps.pull_request_builds %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
+                  <div class="content">
+                    <a href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request builds" %}</a>
+                    <div class="sub header">{% trans "Preview changes before you merge" %}</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="right aligned">
-              {% if not setup_steps.pull_request_builds %}
-                <a class="ui basic primary label"
-                   href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
-              {% endif %}
-            </td>
-          </tr>
-        {% endif %}
+              </td>
+              <td class="right aligned">
+                {% if not setup_steps.pull_request_builds %}
+                  <a class="ui basic primary label"
+                     href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
 
-        {% if "pull_request_comments" in setup_steps %}
-          <tr class="middle aligned">
-            <td>
-              <div class="ui tiny truncating header">
-                <i class="fa-duotone {% if setup_steps.pull_request_comments %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
-                <div class="content">
-                  <a href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request comments" %}</a>
-                  <div class="sub header">{% trans "A build overview with files changed on each pull request" %}</div>
+          {% if "pull_request_comments" in setup_steps %}
+            <tr class="middle aligned">
+              <td>
+                <div class="ui tiny truncating header">
+                  <i class="fa-duotone {% if setup_steps.pull_request_comments %}fa-circle-check green{% else %}fa-circle grey{% endif %} icon"></i>
+                  <div class="content">
+                    <a href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request comments" %}</a>
+                    <div class="sub header">{% trans "A build overview with files changed on each pull request" %}</div>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="right aligned">
-              {% if setup_steps.pull_request_comments %}
-              {% elif project.is_github_app_project %}
-                <a class="ui basic primary label"
-                   href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
-              {% else %}
-                {# Only the GitHub App can comment #}
-                <a class="ui basic orange label"
-                   href="{% url "migrate_to_github_app" %}">{% trans "Migrate to GitHub App" %}</a>
-              {% endif %}
-            </td>
-          </tr>
-        {% endif %}
+              </td>
+              <td class="right aligned">
+                {% if setup_steps.pull_request_comments %}
+                {% elif project.is_github_app_project %}
+                  <a class="ui basic primary label"
+                     href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
+                {% else %}
+                  {# Only the GitHub App can comment #}
+                  <a class="ui basic primary label"
+                     href="{% url "migrate_to_github_app" %}">{% trans "Migrate to GitHub App" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
 
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
   {% endif %}
 
   {# The settings that matter most, with their current value. This list stays short on purpose: everything else is in the menu. #}
@@ -207,7 +225,7 @@
               {% elif project.is_github_app_project %}
                 <div class="ui basic label">{% trans "GitHub App" %}</div>
               {% else %}
-                <a class="ui basic red label"
+                <a class="ui basic primary label"
                    href="{% url "projects_integrations" project.slug %}">{% trans "Add an integration" %}</a>
               {% endif %}
             {% endwith %}
@@ -236,11 +254,11 @@
             <div class="ui basic label">{% trans "Direct upload" %}</div>
           {% elif project.n_consecutive_failed_builds %}
             {# Turned off after too many failed builds in a row, the settings form has the option to turn them back on #}
-            <a class="ui basic red label"
+            <a class="ui basic yellow label"
                href="{% url "projects_edit" project.slug %}">{% trans "Disabled, turn back on" %}</a>
           {% elif project.skip %}
             {# Only Read the Docs staff can lift this one #}
-            <a class="ui basic red label" href="{% url "support" %}">{% trans "Disabled, contact support" %}</a>
+            <a class="ui basic yellow label" href="{% url "support" %}">{% trans "Disabled, contact support" %}</a>
           {% else %}
             <div class="ui basic label">{% trans "On" %}</div>
           {% endif %}
@@ -297,7 +315,7 @@
               <a class="ui basic primary label"
                  href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
             {% else %}
-              <a class="ui basic orange label"
+              <a class="ui basic primary label"
                  href="{% url "migrate_to_github_app" %}">{% trans "Migrate to GitHub App" %}</a>
             {% endif %}
           </td>
