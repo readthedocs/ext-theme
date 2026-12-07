@@ -137,7 +137,7 @@
               <td class="right aligned">
                 {% if not setup_steps.pull_request_builds %}
                   <a class="ui basic primary label"
-                     href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
+                     href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request builds" %}</a>
                 {% endif %}
               </td>
             </tr>
@@ -158,10 +158,10 @@
                 {% if setup_steps.pull_request_comments %}
                 {% elif project.is_github_app_project %}
                   <a class="ui basic primary label"
-                     href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
+                     href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request comments" %}</a>
                 {% else %}
                   {# Only the GitHub App can comment #}
-                  <a class="ui basic primary label"
+                  <a class="ui basic orange label"
                      href="{% url "migrate_to_github_app" %}">{% trans "Migrate to GitHub App" %}</a>
                 {% endif %}
               </td>
@@ -243,7 +243,11 @@
                 {% if project.is_direct_upload %}
                   {% trans "Documentation is uploaded through the API" %}
                 {% else %}
-                  {% trans "Documentation is built from your repository" %}
+                  {% blocktrans trimmed count builds=max_concurrent_builds %}
+                    Built from your repository, {{ builds }} build at a time
+                  {% plural %}
+                    Built from your repository, up to {{ builds }} builds at a time
+                  {% endblocktrans %}
                 {% endif %}
               </div>
             </div>
@@ -254,11 +258,11 @@
             <div class="ui basic label">{% trans "Direct upload" %}</div>
           {% elif project.n_consecutive_failed_builds %}
             {# Turned off after too many failed builds in a row, the settings form has the option to turn them back on #}
-            <a class="ui basic yellow label"
-               href="{% url "projects_edit" project.slug %}">{% trans "Disabled, turn back on" %}</a>
+            <a class="ui basic orange label"
+               href="{% url "projects_edit" project.slug %}">{% trans "Turn builds back on" %}</a>
           {% elif project.skip %}
             {# Only Read the Docs staff can lift this one #}
-            <a class="ui basic yellow label" href="{% url "support" %}">{% trans "Disabled, contact support" %}</a>
+            <a class="ui basic orange label" href="{% url "support" %}">{% trans "Builds disabled, contact support" %}</a>
           {% else %}
             <div class="ui basic label">{% trans "On" %}</div>
           {% endif %}
@@ -281,7 +285,7 @@
             <td class="right aligned">
               {% if not project.external_builds_enabled %}
                 <a class="ui basic primary label"
-                   href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
+                   href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request builds" %}</a>
               {% elif allow_private_repos %}
                 <div class="ui basic label">
                   {% blocktrans trimmed with level=project.get_external_builds_privacy_level_display %}
@@ -313,9 +317,9 @@
               <div class="ui basic label">{% trans "On" %}</div>
             {% elif project.is_github_app_project %}
               <a class="ui basic primary label"
-                 href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable" %}</a>
+                 href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request comments" %}</a>
             {% else %}
-              <a class="ui basic primary label"
+              <a class="ui basic orange label"
                  href="{% url "migrate_to_github_app" %}">{% trans "Migrate to GitHub App" %}</a>
             {% endif %}
           </td>
@@ -329,7 +333,16 @@
             <i class="fa-duotone fa-globe icon"></i>
             <div class="content">
               <a href="{% url "projects_domains" project.slug %}">{% trans "Documentation URL" %}</a>
-              <div class="sub header">{{ project.get_docs_url }}</div>
+              <div class="sub header">
+                {{ project.get_docs_url }}
+                {# Say when another project decides part of this URL #}
+                {% if project.superproject %}
+                  · {% blocktrans trimmed with name=project.superproject.name %}Subproject of {{ name }}{% endblocktrans %}
+                {% endif %}
+                {% if project.main_language_project %}
+                  · {% blocktrans trimmed with name=project.main_language_project.name %}Translation of {{ name }}{% endblocktrans %}
+                {% endif %}
+              </div>
             </div>
           </div>
         </td>
