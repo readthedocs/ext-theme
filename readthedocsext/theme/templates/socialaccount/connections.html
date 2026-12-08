@@ -18,14 +18,14 @@
     {% if pending %}
       <div class="ui warning message">
         {% url "migrate_to_github_app" as migrate_url %}
-        {% blocktrans trimmed with docs_url="https://docs.readthedocs.com/platform/stable/visual-diff.html#show-build-overview-in-pull-requests" count count=pending %}
+        {% blocktrans trimmed count count=pending %}
           One of your projects still uses our old GitHub integration.
           <a href="{{ migrate_url }}">Migrate it to our GitHub App</a>
-          to get features like the <a href="{{ docs_url }}">build overview comment on pull requests</a>.
+          to get features like the build overview comment on pull requests.
         {% plural %}
           {{ count }} of your projects still use our old GitHub integration.
           <a href="{{ migrate_url }}">Migrate them to our GitHub App</a>
-          to get features like the <a href="{{ docs_url }}">build overview comment on pull requests</a>.
+          to get features like the build overview comment on pull requests.
         {% endblocktrans %}
       </div>
     {% endif %}
