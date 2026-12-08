@@ -14,7 +14,7 @@
       <div class="header">{% trans "This webhook is part of our old GitHub integration" %}</div>
       {% url "migrate_to_github_app" as migrate_url %}
       <p>
-        {% blocktrans trimmed with docs_url="https://docs.readthedocs.com/platform/stable/pull-requests.html" %}
+        {% blocktrans trimmed with docs_url="https://docs.readthedocs.com/platform/stable/visual-diff.html#show-build-overview-in-pull-requests" %}
           Projects connected to our GitHub App don't need a webhook,
           and get features like the <a href="{{ docs_url }}">build overview comment on pull requests</a>.
           <a href="{{ migrate_url }}">Migrate this project to our GitHub App</a>.
