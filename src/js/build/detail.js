@@ -462,7 +462,7 @@ export class BuildDetailView {
    */
   poll_api_build() {
     jquery
-      .getJSON(this.url_api_build)
+      .getJSON(this.url_api_build, { expand: "commands" })
       .then((data) => {
         this.date(data.created);
         this.success(data.success);
@@ -474,7 +474,7 @@ export class BuildDetailView {
         this.builder(data.builder);
         this.config(data.config);
         this.state(data.state.code);
-        this.state_display(data.state_display);
+        this.state_display(data.state.name);
 
         // Always update date and length, as these should update as the build progresses
         this.date.valueHasMutated();
