@@ -29,6 +29,29 @@
     {% trans "There was an error while syncing your remote repositories" %}
   </div>
 
+  {# The repository search lists repositories from the old GitHub OAuth integration #}
+  {% if lists_old_github_repositories %}
+    <div class="ui warning message">
+      <div class="header">{% trans "Your repositories come from our old GitHub integration" %}</div>
+      <p>
+        {% if "githubapp" in socialaccount_providers %}
+          {% blocktrans trimmed with install_url="https://github.com/apps/"|add:GITHUB_APP_NAME|add:"/installations/new/" %}
+            <a href="{{ install_url }}" target="_blank">Install our GitHub App</a> on your repositories
+            to connect new projects through it,
+            and get features like the build overview comment on pull requests.
+          {% endblocktrans %}
+        {% else %}
+          {% url "migrate_to_github_app" as migrate_url %}
+          {% blocktrans trimmed %}
+            <a href="{{ migrate_url }}?step=connect">Connect your account to our GitHub App</a>
+            to connect new projects through it,
+            and get features like the build overview comment on pull requests.
+          {% endblocktrans %}
+        {% endif %}
+      </p>
+    </div>
+  {% endif %}
+
   {# Search prompt and dropdown #}
   <label>{% trans "Repository name:" %}</label>
   <div class="ui fluid disabled loading scrolling search"
