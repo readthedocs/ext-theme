@@ -25,8 +25,8 @@
   {% if form.show_build_overview_in_comment.field.disabled %}
     <div class="ui info message">
       {% url "migrate_to_github_app" as migrate_url %}
-      {% blocktrans trimmed %}
-        The build overview comment on pull requests is only available for projects connected to our GitHub App.
+      {% blocktrans trimmed with docs_url="https://docs.readthedocs.com/platform/stable/pull-requests.html" %}
+        The <a href="{{ docs_url }}">build overview comment on pull requests</a> is only available for projects connected to our GitHub App.
         <a href="{{ migrate_url }}">Migrate this project to our GitHub App</a> to enable it.
       {% endblocktrans %}
     </div>

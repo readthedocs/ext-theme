@@ -17,16 +17,15 @@
   {% with pending=request.user|projects_on_old_github_integration %}
     {% if pending %}
       <div class="ui warning message">
-        <i class="fad fa-circle-exclamation icon"></i>
         {% url "migrate_to_github_app" as migrate_url %}
-        {% blocktrans trimmed count count=pending %}
+        {% blocktrans trimmed with docs_url="https://docs.readthedocs.com/platform/stable/pull-requests.html" count count=pending %}
           One of your projects still uses our old GitHub integration.
           <a href="{{ migrate_url }}">Migrate it to our GitHub App</a>
-          to get features like the build overview comment on pull requests.
+          to get features like the <a href="{{ docs_url }}">build overview comment on pull requests</a>.
         {% plural %}
           {{ count }} of your projects still use our old GitHub integration.
           <a href="{{ migrate_url }}">Migrate them to our GitHub App</a>
-          to get features like the build overview comment on pull requests.
+          to get features like the <a href="{{ docs_url }}">build overview comment on pull requests</a>.
         {% endblocktrans %}
       </div>
     {% endif %}
