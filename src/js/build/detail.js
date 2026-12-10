@@ -95,7 +95,7 @@ class BuildCommand {
  *   are build actions that depend on the build state.
  * - ``[data-build-notifications]`` and ``[data-build-error]`` show build
  *   errors.
- * - ``[data-build-commands]`` is where the command output table renders.
+ * - The command output table renders before ``[data-build-polling]``.
  *
  * @property {String} url - APIv3 build detail URL
  * @property {String} notificationsUrl - APIv3 build notification list URL
@@ -394,6 +394,7 @@ export class BuildDetailElement extends LightDOMElement {
 
   renderCommands() {
     const commands = [...this.commands.values()];
+    const polling = this.querySelector("[data-build-polling]");
     render(
       html`
         <table
@@ -404,7 +405,9 @@ export class BuildDetailElement extends LightDOMElement {
           ${map(commands, (command) => this.renderCommand(command))}
         </table>
       `,
-      this.querySelector("[data-build-commands]"),
+      // Render the table before the polling loader, in the output segment
+      polling.parentElement,
+      { renderBefore: polling },
     );
   }
 
