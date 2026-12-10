@@ -398,9 +398,10 @@ export class BuildDetailElement extends LightDOMElement {
     render(
       html`
         <table
-          class="ui small very basic compact inverted selectable command unstackable table ${
-            this.isWrapped ? "" : "single line"
-          } ${this.showRaw ? "raw" : ""}"
+          class="ui small very basic compact inverted selectable command unstackable table ${this
+            .isWrapped
+            ? ""
+            : "single line"} ${this.showRaw ? "raw" : ""}"
         >
           ${map(commands, (command) => this.renderCommand(command))}
         </table>
@@ -429,20 +430,18 @@ export class BuildDetailElement extends LightDOMElement {
               @click=${toggle}
             >
               <i
-                class="grey fa-solid ${
-                  command.is_expanded ? "fa-angle-down" : "fa-angle-right"
-                } icon"
+                class="grey fa-solid ${command.is_expanded
+                  ? "fa-angle-down"
+                  : "fa-angle-right"} icon"
               ></i>
             </a>
           </td>
           <td class="command">
-            ${
-              this.showRaw
-                ? html`<code class="ui grey text info"
-                    >${command.info_display}</code
-                  >`
-                : nothing
-            }
+            ${this.showRaw
+              ? html`<code class="ui grey text info"
+                  >${command.info_display}</code
+                >`
+              : nothing}
             <code
               class="ui text ${isKilled ? "red" : command.command_class}"
               @click=${toggle}
@@ -467,13 +466,11 @@ export class BuildDetailElement extends LightDOMElement {
     }
     return html`
       <a class="ui mini inverted label">${command.run_time}s</a>
-      ${
-        command.exit_code > 0
-          ? html`<a class="ui mini inverted label"
-              >${this.textExit}: ${command.exit_code}</a
-            >`
-          : nothing
-      }
+      ${command.exit_code > 0
+        ? html`<a class="ui mini inverted label"
+            >${this.textExit}: ${command.exit_code}</a
+          >`
+        : nothing}
     `;
   }
 

@@ -100,9 +100,8 @@ export class PopupcardElement extends LightDOMElement {
         notification.message
           ? html`
               <div
-                class="ui small notification message ${
-                  notification.message.type
-                }"
+                class="ui small notification message ${notification.message
+                  .type}"
               >
                 <div class="header">
                   <i class="fad ${notification.message.icon_classes} icon"></i>

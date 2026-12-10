@@ -123,32 +123,26 @@ export class ProjectCreateElement extends LightDOMElement {
                 <div class="content">
                   <div class="title">
                     <span class="text">${repo.full_name}</span>
-                    ${
-                      repo.private
-                        ? html`<i
-                            class="fa-duotone fa-eye-slash small icon"
-                            title=${msg("Repository is private")}
-                          ></i>`
-                        : nothing
-                    }
-                    ${
-                      repo.admin
-                        ? html`<i
-                            class="fa-duotone fa-magic small icon"
-                            title=${msg(
-                              "Repository can be automatically configured",
-                            )}
-                          ></i>`
-                        : nothing
-                    }
-                    ${
-                      repo.projects.length > 0
-                        ? html`<i
-                            class="fa-duotone fa-download small icon"
-                            title=${msg("Repository is already configured")}
-                          ></i>`
-                        : nothing
-                    }
+                    ${repo.private
+                      ? html`<i
+                          class="fa-duotone fa-eye-slash small icon"
+                          title=${msg("Repository is private")}
+                        ></i>`
+                      : nothing}
+                    ${repo.admin
+                      ? html`<i
+                          class="fa-duotone fa-magic small icon"
+                          title=${msg(
+                            "Repository can be automatically configured",
+                          )}
+                        ></i>`
+                      : nothing}
+                    ${repo.projects.length > 0
+                      ? html`<i
+                          class="fa-duotone fa-download small icon"
+                          title=${msg("Repository is already configured")}
+                        ></i>`
+                      : nothing}
                   </div>
                   <div class="description">
                     <span>${repo.clone_url}</span>
