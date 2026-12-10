@@ -1,5 +1,5 @@
 import jquery from "jquery";
-import { html, nothing, render } from "lit";
+import { html, render } from "lit";
 import { map } from "lit/directives/map.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import DOMPurify from "dompurify";
@@ -96,24 +96,16 @@ export class PopupcardElement extends LightDOMElement {
       return;
     }
     render(
-      map(notifications, (notification) =>
-        notification.message
-          ? html`
-              <div
-                class="ui small notification message ${notification.message
-                  .type}"
-              >
-                <div class="header">
-                  <i class="fad ${notification.message.icon_classes} icon"></i>
-                  <span
-                    >${unsafeHTML(
-                      DOMPurify.sanitize(notification.message.header),
-                    )}</span
-                  >
-                </div>
-              </div>
-            `
-          : nothing,
+      map(
+        notifications.filter((notification) => notification.message),
+        ({ message }) => html`
+          <div class="ui small notification message ${message.type}">
+            <div class="header">
+              <i class="fad ${message.icon_classes} icon"></i>
+              <span>${unsafeHTML(DOMPurify.sanitize(message.header))}</span>
+            </div>
+          </div>
+        `,
       ),
       container,
     );

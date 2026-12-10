@@ -395,13 +395,12 @@ export class BuildDetailElement extends LightDOMElement {
   renderCommands() {
     const commands = [...this.commands.values()];
     const polling = this.querySelector("[data-build-polling]");
+    const wrapClass = this.isWrapped ? "" : "single line";
+    const rawClass = this.showRaw ? "raw" : "";
     render(
       html`
         <table
-          class="ui small very basic compact inverted selectable command unstackable table ${this
-            .isWrapped
-            ? ""
-            : "single line"} ${this.showRaw ? "raw" : ""}"
+          class="ui small very basic compact inverted selectable command unstackable table ${wrapClass} ${rawClass}"
         >
           ${map(commands, (command) => this.renderCommand(command))}
         </table>
@@ -415,6 +414,7 @@ export class BuildDetailElement extends LightDOMElement {
   renderCommand(command) {
     const isVisible = !command.is_debug || this.showDebug;
     const isKilled = !command.finished && this.isFinished;
+    const arrow = command.is_expanded ? "fa-angle-down" : "fa-angle-right";
     const toggle = (event) => {
       event.preventDefault();
       command.is_expanded = !command.is_expanded;
@@ -429,19 +429,13 @@ export class BuildDetailElement extends LightDOMElement {
               ?hidden=${this.showRaw}
               @click=${toggle}
             >
-              <i
-                class="grey fa-solid ${command.is_expanded
-                  ? "fa-angle-down"
-                  : "fa-angle-right"} icon"
-              ></i>
+              <i class="grey fa-solid ${arrow} icon"></i>
             </a>
           </td>
           <td class="command">
-            ${this.showRaw
-              ? html`<code class="ui grey text info"
-                  >${command.info_display}</code
-                >`
-              : nothing}
+            <code class="ui grey text info" ?hidden=${!this.showRaw}
+              >${command.info_display}</code
+            >
             <code
               class="ui text ${isKilled ? "red" : command.command_class}"
               @click=${toggle}
@@ -466,11 +460,9 @@ export class BuildDetailElement extends LightDOMElement {
     }
     return html`
       <a class="ui mini inverted label">${command.run_time}s</a>
-      ${command.exit_code > 0
-        ? html`<a class="ui mini inverted label"
-            >${this.textExit}: ${command.exit_code}</a
-          >`
-        : nothing}
+      <a class="ui mini inverted label" ?hidden=${!(command.exit_code > 0)}
+        >${this.textExit}: ${command.exit_code}</a
+      >
     `;
   }
 
