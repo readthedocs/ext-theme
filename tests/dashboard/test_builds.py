@@ -261,3 +261,14 @@ def test_version_chip_popup(dashboard, project, build):
     docs = card.locator(".item", has_text="Documentation").locator("a")
     expect(docs).to_have_attribute("href", re.compile("pip"))
     expect(docs).to_have_text(re.compile("http"))
+
+
+def test_version_chip_popup_not_built(dashboard, project, build):
+    project.versions.filter(slug=LATEST).update(built=False)
+    dashboard.open("builds_project_list", project.slug)
+    chip = dashboard.locator(".ui.chip.label", has_text="latest")
+    chip.hover()
+    card = dashboard.locator(".ui.popup.visible .card")
+    expect(card).to_contain_text("Version latest")
+    dashboard.wait_for_load_state("networkidle")
+    expect(card.locator(".item", has_text="Documentation")).to_have_count(0)
