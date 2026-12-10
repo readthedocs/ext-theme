@@ -51,6 +51,15 @@ jobs:
       - image: "cimg/node:24.16"
     steps:
       - run-test: {}
+  dashboard:
+    docker:
+      - image: "cimg/python:3.14"
+    steps:
+      - checkout
+      - run: pip install tox
+      - run: tox -e dashboard --notest
+      - run: .tox/dashboard/bin/playwright install --with-deps chromium
+      - run: tox -e dashboard
 
 workflows:
   version: 2
@@ -59,3 +68,4 @@ workflows:
       - lint
       - build
       - test
+      - dashboard
