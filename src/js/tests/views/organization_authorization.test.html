@@ -1,65 +1,40 @@
+<!-- djlint:off H005,H016,H030,H031 -->
 <html>
   <body>
-    <div data-bind="using: TestView()">
+    <readthedocs-organization-authorization-form>
       <form>
-        <input
-          type="text"
-          name="provider"
-          value="email"
-          data-bind="valueInit: provider, value: provider"
-        />
+        <select name="provider">
+          <option value="default">Default</option>
+          <option value="email" selected>Email</option>
+        </select>
+        <div data-field="domain" hidden></div>
+        <div class="ui warning message" hidden></div>
       </form>
-      <div data-bind="text: done()"></div>
-    </div>
+    </readthedocs-organization-authorization-form>
 
     <script type="module">
       import { expect } from "@open-wc/testing";
       import { runTests } from "@web/test-runner-mocha";
-      import { default as ko } from "knockout";
-      import { default as jquery } from "jquery";
 
-      import { Application } from "../../application";
-      import { Registry } from "../../application/registry";
-      import { OrganizationSettingsAuthorizationView } from "../../organization/index";
-
-      const app = new Application({ debug: true });
-
-      let view;
-      let promise;
-
-      class TestView extends OrganizationSettingsAuthorizationView {
-        static view_name = "TestView";
-
-        constructor() {
-          super();
-          view = this;
-          promise = new Promise((resolve) => {
-            this._promise_resolve = resolve;
-          });
-        }
-
-        done() {
-          this._promise_resolve();
-        }
-      }
-
-      Registry.add_view(TestView);
-      app.run();
+      import "../../organization";
 
       runTests(async () => {
-        describe("Organization settings authorization view", () => {
-          it("observables show correct changes", async () => {
-            await promise;
-            expect(view.provider_original).to.be.undefined;
-            expect(view.provider()).to.be.equal("email");
-            expect(view.show_warning()).to.be.false;
-            expect(view.use_domain()).to.be.true;
+        describe("Organization authorization form", () => {
+          it("shows the domain field and warns on provider changes", () => {
+            const form = document.querySelector("form");
+            const provider = form.querySelector("[name=provider]");
+            const domain = form.querySelector("[data-field=domain]");
+            const warning = form.querySelector(".warning.message");
 
-            view.provider("allauth");
-            expect(view.provider_original).to.be.equal("email");
-            expect(view.provider()).to.be.equal("allauth");
-            expect(view.show_warning()).to.be.true;
-            expect(view.use_domain()).to.be.false;
+            expect(domain.hidden).to.be.false;
+            expect(warning.hidden).to.be.true;
+            expect(form.classList.contains("warning")).to.be.false;
+
+            provider.value = "default";
+            provider.dispatchEvent(new Event("change"));
+            expect(domain.hidden).to.be.true;
+            expect(warning.hidden).to.be.false;
+            expect(form.classList.contains("warning")).to.be.true;
           });
         });
       });

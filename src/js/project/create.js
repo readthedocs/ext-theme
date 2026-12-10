@@ -1,147 +1,64 @@
 import jquery from "jquery";
-import ko from "knockout";
+import { html, nothing, render } from "lit";
+import { map } from "lit/directives/map.js";
+import { msg } from "@lit/localize";
 
 import * as tasks from "../tasks";
-import * as utils from "../core/utils";
-import { ResponsiveView } from "../core/views";
-import { Registry } from "../application/registry";
+import { LightDOMElement } from "../application/elements";
 
 /**
- * Remote repository instance for remote repository listing.
+ * Project creation from a remote repository
  *
- * @param {Object} remote_repo - Remote repository API data
- */
-class RemoteRepository {
-  constructor(remote_repo) {
-    // Just copy attributes over instead of prototyping. KO observables make a
-    // prototype change more awkward. Note, ``projects`` now comes directly from
-    // the API response, there is no need to parse this data from the v2
-    // ``matches`` response.
-    for (const key of Object.keys(remote_repo)) {
-      this[key] = remote_repo[key];
-    }
-
-    /** @observable {Boolean} Is this repository private? */
-    this.is_private = ko.observable(this.private);
-    /** @observable {Booleean} Is this repository active? */
-    this.is_active = ko.observable(this.active);
-    /** @observable {Boolean} Does user have admin privilege on the repo? */
-    this.has_admin = ko.observable(this.admin);
-    /** @computed {Boolean} Can user import this repository? */
-    this.is_locked = ko.computed(() => {
-      // TODO take platform private repo setting into consideration
-      return this.is_private() && !this.has_admin();
-    });
-    /** @observable {Boolean} Was the repository already imported? */
-    this.has_project = ko.computed(() => {
-      return this.projects.length > 0;
-    });
-  }
-}
-
-/**
- * Project creation view, for setting up a new project or linking an existing
- * repository to a new project.
+ * Wraps ``projects/partials/project_create_automatic.html``. The user searches
+ * for a remote repository, and the selected repository is shown in a card that
+ * explains whether the repository can be used.
  *
- * @extends {ResposiveView}
+ * In the card, ``[data-repo]`` elements show a field of the selected
+ * repository, ``[data-if]`` elements are only shown when the condition named
+ * in :meth:`conditions` is true, and the form inputs are filled in from the
+ * repository.
+ *
+ * @property {String} remoteRepositoriesUrl - Remote repository list API URL
+ * @property {String} syncUrl - URL to resync remote repositories
+ * @property {String} csrfToken - CSRF token for the resync request
+ * @property {Boolean} allowPrivateRepos - Can private repositories be used?
  */
-export class ProjectCreateView extends ResponsiveView {
-  static view_name = "ProjectCreateView";
+export class ProjectCreateElement extends LightDOMElement {
+  static properties = {
+    remoteRepositoriesUrl: {
+      type: String,
+      attribute: "remote-repositories-url",
+    },
+    syncUrl: { type: String, attribute: "sync-url" },
+    csrfToken: { type: String, attribute: "csrf-token" },
+    allowPrivateRepos: { type: Boolean, attribute: "allow-private-repos" },
+  };
 
-  constructor() {
-    super();
+  connectedCallback() {
+    super.connectedCallback();
+    this.search = this.querySelector(".ui.search");
+    // The modal is moved out of this element when it is set up
+    this.modal = this.querySelector(".ui.modal");
+    this.syncButton = this.modal.querySelector("[data-sync]");
 
-    /** Configuration passed in via :func:`~application.plugins.jsonInit`
-     * @observable {Object} View configuration */
-    this.config = ko.observable();
-    /** Configuration passed in via :func:`~application.plugins.jsonInit`
-     * @observable {Object} Search configuration */
-    this.search_config = ko.observable();
-    /** @observable {Object} Search popup module configuration */
-    this.search_popup_config = ko.observable();
-    /** @observable {Object} Search modal module configuration */
-    this.search_modal_config = ko.observable(undefined);
-    /** @observable {Object} The selected repository */
-    this.selected = ko.observable();
-    /** @observable {Boolean} Is UI loading from the API currently? */
-    this.is_loading = ko.observable(false);
-    /** @observable {Boolean} Are remote repositories current resyncing? */
-    this.is_syncing = ko.observable(false);
-    /** @observable {Boolean} Are remote repositories done resyncing? */
-    this.is_synced = ko.observable(false);
-    /** @computed {Boolean} Is there a selected repository? */
-    this.is_selected = ko.computed(() => {
-      return this.selected() !== undefined;
+    this.setUpSearch();
+    jquery(this.modal).modal({
+      // Link users in support directly to this modal with a ``#repair`` hash
+      autoShow: window.location.hash === "#repair",
+      centered: false,
     });
-    /** @observable {Boolean} Can private repositories be imported */
-    this.allow_private_repos = ko.observable(false);
-    /** @observable {string} The error message to show the user */
-    this.error = ko.observable();
-
-    // Wait for config to be loaded to init search
-    this.config.subscribe((config) => {
-      if (config !== undefined) {
-        this.allow_private_repos(config.allow_private_repos);
-        this.init_search();
-      }
+    this.querySelector("[data-repair]").addEventListener("click", () => {
+      jquery(this.search).popup("hide");
+      jquery(this.modal).modal("show");
     });
+    this.syncButton.addEventListener("click", () => this.syncRepositories());
   }
 
-  /**
-   * Sync remote repository objects using a call to our API. This sets the UI to
-   * a loading state so that user interaction can be limited. Configuration is
-   * loaded using :func:`config` and :func:`application.plugins.jsonInit`.
-   */
-  sync_remote_repos() {
-    const config = this.config();
-
-    const params = {
-      url: config.urls.api_sync_remote_repositories,
-      token: config.csrf_token,
-    };
-
-    this.is_synced(false);
-    this.is_syncing(true);
-    this.is_loading(true);
-
-    let promise = tasks
-      .trigger_task(params)
-      .fail((error) => {
-        console.error("Error syncing remote repositories:", error.message);
-        this.error(error.message);
-      })
-      .always(() => {
-        this.is_syncing(false);
-        this.is_loading(false);
-        this.is_synced(true);
-      });
-
-    return promise;
-  }
-
-  /**
-   * Set up SUI search once :func:`config` is fully loaded.
-   *
-   * This uses a Knockout template to make it easier to display the individual
-   * elements in the list. The template is loaded from the element
-   * ``remote-repo-results``.
-   *
-   * Ultimately, this sets :func:`search_config`, which is the configuration
-   * object that will be eventually be used by SUI search jQuery plugin.
-   *
-   * .. seealso::
-   *     https://knockoutjs.com/documentation/template-binding.html
-   */
-  init_search() {
-    const config = this.config();
-    const url =
-      config.urls.remoterepository_list + "?full_name={query}&ordering=import";
-
-    // Configuration for the trigger of the popup element. We manually show the
-    // popup in the case that the user has tried searching multiple times
-    // unsuccessfully, or has a query with no results.
+  setUpSearch() {
+    // Show a popup to repair the listing when there are no results, or the
+    // user tried searching multiple times unsuccessfully.
     let attemptsRemaining = 3;
-    this.search_popup_config({
+    jquery(this.search).popup({
       on: "manual",
       position: "top right",
       hoverable: true,
@@ -158,44 +75,16 @@ export class ProjectCreateView extends ResponsiveView {
       },
     });
 
-    // Show repair modal immediately on view load if the URL contains `#repair` hash.
-    // Use this for linking users in support directly to this modal.
-    const show_modal = jquery(location).attr("hash") == "#repair";
-    this.search_modal_config({
-      autoShow: show_modal,
-      centered: false,
-    });
-
-    this.search_config({
-      // We use a Knockout template here, embedded in the template as a script
-      // element. This avoids string interpolation in JS and keeps HTML in one
-      // place, along with HTML translations.
-      type: "knockout",
+    jquery(this.search).search({
+      type: "repositories",
       templates: {
-        knockout: (response) => {
-          let node_temp = jquery("<div>");
-
-          ko.applyBindingsToNode(node_temp[0], {
-            template: {
-              name: "remote-repo-results",
-              data: {
-                remote_repos: response.results.map((repo) => {
-                  return new RemoteRepository(repo);
-                }),
-              },
-            },
-          });
-
-          const output = node_temp.html();
-          node_temp.remove();
-          return output;
-        },
+        repositories: (response) => this.renderResults(response.results),
       },
       error: {
         noResultsHeader: "No matching repositories found",
       },
       apiSettings: {
-        url: url,
+        url: this.remoteRepositoriesUrl + "?full_name={query}&ordering=import",
       },
       selector: {
         // Required because the default of ``prompt`` is a rounded input
@@ -205,35 +94,171 @@ export class ProjectCreateView extends ResponsiveView {
         title: ".title .text",
       },
       fullTextSearch: true,
-      onSelect: (result, response) => {
-        this.selected(new RemoteRepository(result));
-      },
-      // Listen for results and decide to show the resync popup based on what
-      // the user's interaction with search results.
-      onResults: (response, fromCache) => {
+      onSelect: (result) => this.select(result),
+      onResults: (response) => {
         if ((response && response.count == 0) || attemptsRemaining <= 0) {
-          // Search results are empty or user tried searching multiple times
-          // unsuccessfully so far. Calls with the behavior style call supported by
-          // :js:func:`application.plugins.semanticui`.
-          this.search_popup_config((popup) => popup("show"));
+          jquery(this.search).popup("show");
         }
         attemptsRemaining--;
       },
     });
+    this.setLoading(false);
   }
 
-  /** {Boolean} Is repository supported, based on permissions? */
-  is_repository_supported(repo) {
-    if (repo.is_private()) {
-      return this.allow_private_repos();
+  /**
+   * Render search results to HTML, FUI search templates return HTML
+   */
+  renderResults(repositories) {
+    const container = document.createElement("div");
+    render(
+      html`
+        <div class="results">
+          ${map(
+            repositories,
+            (repo) => html`
+              <a class="result">
+                <div class="image">
+                  <img src=${repo.avatar_url} />
+                </div>
+                <div class="content">
+                  <div class="title">
+                    <span class="text">${repo.full_name}</span>
+                    ${
+                      repo.private
+                        ? html`<i
+                            class="fa-duotone fa-eye-slash small icon"
+                            title=${msg("Repository is private")}
+                          ></i>`
+                        : nothing
+                    }
+                    ${
+                      repo.admin
+                        ? html`<i
+                            class="fa-duotone fa-magic small icon"
+                            title=${msg(
+                              "Repository can be automatically configured",
+                            )}
+                          ></i>`
+                        : nothing
+                    }
+                    ${
+                      repo.projects.length > 0
+                        ? html`<i
+                            class="fa-duotone fa-download small icon"
+                            title=${msg("Repository is already configured")}
+                          ></i>`
+                        : nothing
+                    }
+                  </div>
+                  <div class="description">
+                    <span>${repo.clone_url}</span>
+                  </div>
+                </div>
+              </a>
+            `,
+          )}
+        </div>
+      `,
+      container,
+    );
+    return container.innerHTML;
+  }
+
+  conditions(repo) {
+    const supported = !repo.private || this.allowPrivateRepos;
+    return {
+      public: !repo.private,
+      private: repo.private,
+      supported: supported,
+      unsupported: !supported,
+      admin: repo.admin,
+      "not-admin": !repo.admin,
+      "has-project": repo.projects.length > 0,
+      importable: repo.admin && supported,
+    };
+  }
+
+  select(repo) {
+    const conditions = this.conditions(repo);
+    const card = this.querySelector("[data-selected]");
+
+    this.querySelector("[data-placeholder]").hidden = true;
+    card.hidden = false;
+
+    card.querySelector("[data-repo=avatar_url]").src = repo.avatar_url;
+    for (const field of ["full_name", "clone_url"]) {
+      card.querySelector(`[data-repo=${field}]`).textContent = repo[field];
     }
-    return true;
+    for (const elem of card.querySelectorAll("[data-if]")) {
+      elem.hidden = !conditions[elem.dataset.if];
+    }
+    card.querySelector(".fa-eye").classList.toggle("slash", repo.private);
+    card
+      .querySelector("[data-if=private]")
+      .classList.toggle("red", conditions.unsupported);
+    card.querySelector(".fa-magic").classList.toggle("red", !repo.admin);
+    card
+      .querySelector("[type=submit]")
+      .classList.toggle("disabled", !conditions.importable);
+
+    const fields = {
+      name: repo.name,
+      repo: repo.clone_url,
+      repo_type: repo.vcs,
+      project_url: repo.html_url,
+      remote_repository: repo.pk,
+    };
+    for (const [name, value] of Object.entries(fields)) {
+      card.querySelector(`input[name=${name}]`).value = value;
+    }
+
+    render(
+      map(
+        repo.projects,
+        (project) => html`
+          <a
+            class="ui basic image label"
+            href=${project.urls.home}
+            target="_blank"
+          >
+            ${repo.avatar_url ? html`<img src=${repo.avatar_url} />` : nothing}
+            <span>${project.name}</span>
+          </a>
+        `,
+      ),
+      card.querySelector("[data-repo=projects]"),
+    );
   }
 
-  /** Show search modal */
-  show_modal() {
-    this.search_popup_config((popup) => popup("hide"));
-    this.search_modal_config((modal) => modal("show"));
+  setLoading(loading) {
+    this.search.classList.toggle("disabled", loading);
+    this.search.classList.toggle("loading", loading);
+  }
+
+  /**
+   * Resync remote repositories, the search is disabled while this is running
+   */
+  syncRepositories() {
+    const button = this.syncButton;
+    const icon = button.querySelector(".icon");
+    button.classList.remove("positive");
+    button.classList.add("disabled", "loading");
+    icon.classList.replace("fa-check", "fa-refresh");
+    this.setLoading(true);
+
+    return tasks
+      .trigger_task({ url: this.syncUrl, token: this.csrfToken })
+      .fail((error) => {
+        console.error("Error syncing remote repositories:", error.message);
+        this.querySelector("[data-sync-error]").hidden = false;
+      })
+      .always(() => {
+        this.setLoading(false);
+        button.classList.remove("disabled", "loading");
+        button.classList.add("positive");
+        icon.classList.replace("fa-refresh", "fa-check");
+      });
   }
 }
-Registry.add_view(ProjectCreateView);
+
+customElements.define("readthedocs-project-create", ProjectCreateElement);

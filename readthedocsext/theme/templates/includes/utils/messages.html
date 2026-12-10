@@ -1,5 +1,3 @@
-{% load ext_theme_tags %}
-
 {% comment %}
   This template is used by the base template to provide a list of messages on
   the top of the page. Django default level notifications are treated as
@@ -15,27 +13,14 @@
       info/success/error classes on the messages, which just happen to align
       with SUI classes too.
     {% endcomment %}
-    {# fmt:off #}
-    {% spaceless %}
-      <div style="display: none;"
-           data-bind="
-semanticui: {
-  toast: {
     {% comment %}
       SECURITY: We need to HTML escape the message before escaping it for JS,
       since the content will be inserted via JS (decoded), not from a template.
       If the message was intenationally marked as safe, it won't be escaped
       (the escape filter handles this).
     {% endcomment %}
-    message: '{{ message|escape|escapejs }}',
-    showProgress: 'bottom',
-    classProgress: 'primary',
-    class: '{{ message.tags }}',
-    displayTime: 7500,
-  }
-}">
-        </div>
-    {% endspaceless %}
-    {# fmt:on #}
+    <div hidden
+         data-semanticui-toast='{"message": "{{ message|escape|escapejs }}", "showProgress": "bottom", "classProgress": "primary", "class": "{{ message.tags|escapejs }}", "displayTime": 7500}'>
+    </div>
   {% endfor %}
 {% endif %}

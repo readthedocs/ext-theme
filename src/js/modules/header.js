@@ -1,34 +1,86 @@
-import ko from "knockout";
 import jquery from "jquery";
 
-import { Registry } from "../application/registry";
+import { LightDOMElement } from "../application/elements";
 
 /**
- * Collapsing header view, for project and organization detail pages
+ * Collapsing header, for project and organization detail pages
  *
- * @class
- * @constructor
- * @public
+ * The header starts collapsed. The ``[data-collapse-toggle]`` element shows or
+ * hides the ``[data-collapsible]`` elements.
  */
-export class CollapsingHeaderView {
-  static view_name = "CollapsingHeaderView";
+export class CollapsingHeaderElement extends LightDOMElement {
+  connectedCallback() {
+    super.connectedCallback();
+    this.toggle = this.querySelector("[data-collapse-toggle]");
+    this.toggle.addEventListener("click", () => this.toggleCollapsed());
+  }
 
-  constructor(collapsed = true) {
-    /** @observable {Object} Whether the header view is collapsed by default */
-    this.is_collapsed = ko.observable(collapsed);
+  toggleCollapsed() {
+    const collapsible = this.querySelectorAll("[data-collapsible]");
+    const collapsed = !collapsible[0]?.hidden;
+    for (const elem of collapsible) {
+      elem.hidden = collapsed;
+    }
+    const icon = this.toggle.querySelector(".icon");
+    icon.classList.toggle("fa-caret-down", collapsed);
+    icon.classList.toggle("fa-caret-up", !collapsed);
+  }
+}
 
-    /** Computed observable for the dropdown link class, so it swaps
-     *
-     * @computed {Object} CSS class for dropdown link
-     */
-    this.dropdown_class = ko.computed(() => {
-      return this.is_collapsed() ? "fa-caret-down" : "fa-caret-up";
+customElements.define("readthedocs-collapsing-header", CollapsingHeaderElement);
+
+/**
+ * Project search in the application header
+ *
+ * @property {String} url - Project list API URL
+ */
+export class ProjectSearchElement extends LightDOMElement {
+  static properties = {
+    url: { type: String },
+  };
+
+  connectedCallback() {
+    super.connectedCallback();
+    const url = new URL(this.url, window.location.origin);
+    url.search = "?name={query}";
+    jquery(this.querySelector(".ui.search")).search({
+      type: "category",
+      apiSettings: {
+        url: url.href,
+        onResponse: (resp) => ({
+          results: {
+            "category-projects": {
+              name: "Projects",
+              results: resp.results.map((project) => this.result(project)),
+            },
+          },
+        }),
+      },
+      minCharacters: 2,
     });
   }
 
-  toggle_collapsed() {
-    const value = this.is_collapsed();
-    this.is_collapsed(!value);
+  result(project) {
+    let description = project.slug;
+    if (project.subproject_of) {
+      description = "Subproject of " + project.subproject_of.name;
+    } else if (project.translation_of) {
+      description =
+        project.language.name +
+        " translation of " +
+        project.translation_of.name;
+    }
+
+    // Use the window hostname, to support alternative dashboard domains
+    const url = new URL(project.urls.home);
+    url.hostname = window.location.hostname;
+
+    return {
+      title: project.name,
+      description: description,
+      url: url.toString(),
+    };
   }
 }
-Registry.add_view(CollapsingHeaderView);
+
+customElements.define("readthedocs-project-search", ProjectSearchElement);

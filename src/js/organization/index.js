@@ -1,70 +1,61 @@
-import ko from "knockout";
-import jquery from "jquery";
-
-import { Registry } from "../application/registry";
+import { LightDOMElement } from "../application/elements";
 
 /**
- * Organization authorization settings
+ * Organization authorization settings form
+ *
+ * Shows the domain field for the email provider, and warns when the provider
+ * is changed.
  */
-export class OrganizationSettingsAuthorizationView {
-  static view_name = "OrganizationSettingsAuthorizationView";
+export class OrganizationAuthorizationFormElement extends LightDOMElement {
+  connectedCallback() {
+    super.connectedCallback();
+    this.provider = this.querySelector("[name=provider]");
+    this.providerOriginal = this.provider.value;
+    this.provider.addEventListener("change", () => this.update());
+    this.update();
+  }
 
-  constructor() {
-    this.provider_original = undefined;
-    this.provider = ko.observable();
-
-    this.show_warning = ko.observable(false);
-    this.provider.subscribe(
-      (value) => {
-        if (this.provider_original === undefined) {
-          this.provider_original = value;
-        }
-      },
-      this,
-      "beforeChange",
-    );
-    this.provider.subscribe((value) => {
-      if (
-        this.provider_original !== undefined &&
-        value !== this.provider_original
-      ) {
-        this.show_warning(true);
-      } else {
-        this.show_warning(false);
-      }
-    });
-    this.use_domain = ko.computed(() => {
-      return this.provider() === "email";
-    });
+  update() {
+    const changed = this.provider.value !== this.providerOriginal;
+    this.querySelector("form").classList.toggle("warning", changed);
+    this.querySelector(".warning.message").hidden = !changed;
+    this.querySelector("[data-field=domain]").hidden =
+      this.provider.value !== "email";
   }
 }
-Registry.add_view(OrganizationSettingsAuthorizationView);
+
+customElements.define(
+  "readthedocs-organization-authorization-form",
+  OrganizationAuthorizationFormElement,
+);
 
 /**
- * Organization creation
+ * Organization creation form
+ *
+ * Fills in the slug from the name, and shows an example project URL.
  */
-export class OrganizationCreateView {
-  static view_name = "OrganizationCreateView";
+export class OrganizationCreateFormElement extends LightDOMElement {
+  connectedCallback() {
+    super.connectedCallback();
+    this.name = this.querySelector("[name=name]");
+    this.slug = this.querySelector("[name=slug]");
+    this.name.addEventListener("input", () => {
+      this.slug.value = this.slugify(this.name.value);
+      this.update();
+    });
+    this.slug.addEventListener("input", () => this.update());
+    this.update();
+  }
 
-  constructor() {
-    this.name = ko.observable();
-    this.slug = ko.observable();
-    this.name.subscribe((name) => {
-      const slugified = this.slugify(name);
-      this.slug(slugified);
-    });
-    this.example = ko.computed(() => {
-      const slug = this.slug() || "organization";
-      const example = "https://" + slug + "-project.readthedocs-hosted.com";
-      return example;
-    });
+  update() {
+    const slug = this.slug.value || "organization";
+    this.querySelector("[data-example-url]").textContent =
+      "https://" + slug + "-project.readthedocs-hosted.com";
   }
 
   slugify(val) {
-    if (!val) return "";
     return (
       val
-        .toString()
         .toLowerCase()
         .trim()
         // Replace spaces, non-word chars, underscores and dashes with a single '-'
@@ -80,4 +71,8 @@ export class OrganizationCreateView {
     );
   }
 }
-Registry.add_view(OrganizationCreateView);
+
+customElements.define(
+  "readthedocs-organization-create-form",
+  OrganizationCreateFormElement,
+);

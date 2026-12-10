@@ -1,11 +1,10 @@
 {% load blocktrans trans from i18n %}
 
 {% with "https://about.readthedocs.com/blog/2024/11/rollout-of-our-new-dashboard/" as url_blog %}
-  <div data-bind="using: new ProjectAnnouncementView('new-dashboard')">
-    <div class="ui fluid card ko hidden" data-bind="css: { hidden: closed }">
+  <readthedocs-announcement key="new-dashboard">
+    <div class="ui fluid card" hidden>
       <div class="content">
-        <i class="fa-solid fa-xmark right floated close icon"
-           data-bind="click: close_announcement"></i>
+        <i class="fa-solid fa-xmark right floated close icon"></i>
         <div class="header">{% trans "About this dashboard" %}</div>
         <div class="description">
           <p>
@@ -37,5 +36,5 @@
         </div>
       </div>
     </div>
-  </div>
+  </readthedocs-announcement>
 {% endwith %}

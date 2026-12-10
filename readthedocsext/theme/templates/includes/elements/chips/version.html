@@ -1,30 +1,17 @@
 {% extends "includes/elements/chips/base.html" %}
 
-{% load i18n %}
+{% load blocktrans trans from i18n %}
 
 {# Conditionally provide URL if there is an API v3 URL to request from. In the case of pull request versions, API requests 404 #}
-{% block chip_view_params %}'{% if not version.is_external %}{% url "projects-versions-detail" version.project.slug version.slug %}{% endif %}'{% endblock %}
+{% block chip_view_params %}{% if not version.is_external %}url="{% url "projects-versions-detail" version.project.slug version.slug %}"{% endif %}{% endblock chip_view_params %}
 
 {% block chip_url %}
   {% url "projects_detail" version.project.slug %}?slug={{ version.slug }}
-{% endblock %}
+{% endblock chip_url %}
 
 {% block chip_icon %}
   {# fmt:off #}
-  <i class="fa-solid icon {% spaceless %}
-
-    {# Show the type of the version #}
-    {% if version.is_external %}
-      fa-code-pull-request
-    {% elif version.type == 'branch' %}
-      fa-code-branch
-    {% elif version.type == 'tag' %}
-      fa-tag
-    {% else %}
-      fa-code-commit
-    {% endif %}
-
-  {% endspaceless %}"></i>
+  <i class="fa-solid icon {% spaceless %}  {# Show the type of the version #} {% if version.is_external %} fa-code-pull-request {% elif version.type == 'branch' %} fa-code-branch {% elif version.type == 'tag' %} fa-tag {% else %} fa-code-commit {% endif %}  {% endspaceless %}"></i>
   {# fmt:off #}
 {% endblock chip_icon %}
 
@@ -34,20 +21,7 @@
 
 {% block chip_detail %}
   <div class="detail">
-    <i class="fa-solid icon {% spaceless %}
-
-      {# Show some metadata on version status, almost always a check #}
-                {% if version.active %}
-                  {% if version.built %}
-                    fa-check
-                  {% else %}
-                    red fa-xmark
-                  {% endif %}
-                {% else %}
-                  light grey fa-question
-                {% endif %}
-
-              {% endspaceless %}"></i>
+    <i class="fa-solid icon {% spaceless %}  {# Show some metadata on version status, almost always a check #} {% if version.active %} {% if version.built %} fa-check {% else %} red fa-xmark {% endif %} {% else %} light grey fa-question {% endif %}  {% endspaceless %}"></i>
   </div>
 {% endblock chip_detail %}
 
@@ -77,7 +51,8 @@
       <div class="content">
         <div class="header">{% trans "Builds" %}</div>
         <div class="description">
-          <a class="item" href="{% url "builds_project_list" version.project.slug %}?version__slug={{ version.slug }}">
+          <a class="item"
+             href="{% url "builds_project_list" version.project.slug %}?version__slug={{ version.slug }}">
             {% blocktrans trimmed with version_name=version.verbose_name %}
               For version {{ version_name }}
             {% endblocktrans %}
@@ -98,15 +73,15 @@
       </div>
     </div>
 
-    {# Skip the Knockout view additions from the API, it responds 404 for external versions #}
+    {# The documentation URL comes from the API, which responds 404 for external versions #}
     {# TODO fix the API response or find a better way to provide a doc URL asynchronously #}
-    {% if not version.is_external %}
-      <div class="item" data-bind="if: urls && active && built">
+    {% if not version.is_external and version.active and version.built %}
+      <div class="item">
         <i class="fad fa-book icon"></i>
         <div class="content">
           <div class="header">{% trans "Documentation" %}</div>
           <div class="description">
-            <a data-bind="text: urls.documentation, attr: { href: urls.documentation }"></a>
+            <a data-docs-url data-docs-url-text></a>
           </div>
         </div>
       </div>
@@ -117,7 +92,9 @@
 
 {% block popupcard_extra %}
   {# Placeholder for the left #}
+  {# djlint:off H020 #}
   <span></span>
+  {# djlint:on #}
 
   <div class="right floated">
     <span>

@@ -1,6 +1,6 @@
 {% extends "semantic-ui/fields/base.html" %}
 
-{% load crispy_forms_field %}
+{% load crispy_field from crispy_forms_field %}
 
 {% block field-outer %}
   <div class="{% if field.field.required %}required {% endif %}{% if field.errors %}error {% endif %}{% if 'form-horizontal' in form_class %}inline {% endif %}field">
@@ -32,10 +32,12 @@
         Here we are including it in a data attribute, so we need to escape it.
         We use force_escape, since escape skips strings marked as safe.
         {% endcomment %}
-        <i class="ui small grey fa-duotone fa-circle-question icon" data-html="{{ field.help_text|force_escape }}" data-bind="semanticui: {popup: {hoverable: true}}"></i>
+        <i class="ui small grey fa-duotone fa-circle-question icon"
+           data-html="{{ field.help_text|force_escape }}"
+           data-semanticui-popup='{"hoverable": true}'></i>
       {% endif %}
     </label>
   {% endif %}
 
-  {% include 'semantic-ui/layout/field_errors_block.html' with direction="left" %}
+  {% include "semantic-ui/layout/field_errors_block.html" with direction="left" %}
 {% endblock field-input %}

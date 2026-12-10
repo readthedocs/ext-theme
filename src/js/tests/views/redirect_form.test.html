@@ -1,0 +1,65 @@
+<!-- djlint:off H005,H016,H030,H031 -->
+<html>
+  <body>
+    <readthedocs-redirect-form>
+      <form>
+        <select name="redirect_type">
+          <option value="">---</option>
+          <option value="page">Page</option>
+          <option value="exact">Exact</option>
+        </select>
+        <input name="from_url" value="" />
+        <input name="to_url" value="" />
+        <div class="ui disabled segment" data-redirect-example>
+          <div hidden>
+            <code data-redirect-from></code>
+            <code data-redirect-to></code>
+          </div>
+        </div>
+      </form>
+    </readthedocs-redirect-form>
+
+    <script type="module">
+      import { expect } from "@open-wc/testing";
+      import { runTests } from "@web/test-runner-mocha";
+
+      import "../../project";
+
+      const form = document.querySelector("readthedocs-redirect-form");
+
+      function set(name, value) {
+        const field = form.querySelector(`[name=${name}]`);
+        field.value = value;
+        field.dispatchEvent(new Event("input"));
+      }
+
+      runTests(async () => {
+        describe("Redirect form", () => {
+          it("disables the example without a redirect type", () => {
+            const segment = form.querySelector("[data-redirect-example]");
+            expect(segment.classList.contains("disabled")).to.be.true;
+            expect(form.querySelector("[name=from_url]").disabled).to.be.true;
+          });
+
+          it("shows a page redirect example", () => {
+            set("redirect_type", "page");
+            set("from_url", "/old.html");
+            set("to_url", "/new.html");
+            const from = form.querySelector("[data-redirect-from]");
+            expect(from.textContent).to.equal("/$lang/$version/old.html");
+            expect(from.querySelectorAll(".violet").length).to.equal(2);
+            expect(form.querySelector("[name=to_url]").disabled).to.be.false;
+          });
+
+          it("shows user input as text", () => {
+            set("redirect_type", "exact");
+            set("from_url", "<b>bold</b>");
+            const from = form.querySelector("[data-redirect-from]");
+            expect(from.textContent).to.equal("<b>bold</b>");
+            expect(from.querySelector("b")).to.be.null;
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,32 +1,27 @@
 import jquery from "jquery";
-import ko from "knockout";
 import clipboard from "clipboard";
 import * as Sentry from "@sentry/browser";
 
-import { ApplicationView } from "./views";
+import { add_click_actions } from "./actions";
 import * as plugins from "./plugins";
-import { Registry } from "./registry";
 
-// Application views
-import * as account_views from "../account";
-import * as build_views from "../build";
-import * as core_views from "../core";
-import * as gold_views from "../gold";
-import * as module_views from "../modules";
-import * as organization_views from "../organization";
-import * as project_views from "../project";
-import * as profile_views from "../profile";
+// Web components, these are defined on import
+import "../account";
+import "../build";
+import "../gold";
+import "../modules";
+import "../organization";
+import "../project";
+import "../profile";
 
 /**
  * This is the main entry point for the front end code and is used to set up and
- * instantiate Webpack, Knockout, and SemanticUI. This class is used to set up
- * and instantiate all of the front end functionality. The main entry point is
- * :meth:`Application.run`.
+ * instantiate Webpack and SemanticUI. Web components are defined when their
+ * modules are imported. The main entry point is :meth:`Application.run`.
  */
 export class Application {
   constructor(config) {
     this.config = config;
-    this.registry = new Registry();
   }
 
   /**
@@ -35,13 +30,13 @@ export class Application {
    *
    * - :meth:`Application.load_config` loads the site configuration
    * - :meth:`Application.configure_plugins` loads plugins
-   * - :meth:`Application.attach_view` does view routing and attaches the view
-   * - :meth:`Application.start_plugins` sets up jQuery plugins on some elements
+   * - :func:`~application.actions.add_click_actions` handles common clicks
+   * - :meth:`Application.add_jquery_plugins` sets up jQuery plugins on some elements
    */
   run() {
     this.load_config();
     this.configure_plugins();
-    this.attach_view();
+    add_click_actions();
     this.add_jquery_plugins();
   }
 
@@ -79,32 +74,19 @@ export class Application {
   }
 
   /**
-   * Add jQuery and Knockout plugins so that HTML and JS can use these plugins.
-   * This is mainly just the various import logic and configuration, not where
-   * we would run something like ``$('.ui.modal').modal()``.
+   * Add jQuery plugins so that HTML and JS can use these plugins. This is
+   * mainly just the various import logic and configuration, not where we would
+   * run something like ``$('.ui.modal').modal()``.
    */
   configure_plugins() {
     plugins.configure_jquery_plugins();
-    plugins.configure_knockout_plugins();
   }
 
   /**
-   * Attach the :class:`ApplicationView` view router, which gives templates
-   * access to all views that we have available. This is how we are able to
-   * reference a view in a Knockout data binding.
-   */
-  attach_view() {
-    const view = new ApplicationView();
-    this.registry.attach(view);
-    view.attach();
-  }
-
-  /**
-   * Set up jQuery and SUI jQuery plugins that were not explicitly set up in
-   * templates. Elements that are configured inside templates use the Knockout
-   * plugin :func:`~application.plugins.semanticui`. This allows for explicit
-   * set up of an element's plugin, and should be the standard way to attach a
-   * jQuery plugin to an element.
+   * Set up SUI jQuery plugins on elements. Elements that need specific plugin
+   * configuration set it in templates with a ``data-semanticui-<module>``
+   * attribute, see :func:`~application.plugins.configure_semanticui_elements`.
+   * This should be the standard way to attach a jQuery plugin to an element.
    *
    * We don't do generic targeting of elements when setting up jQuery plugins as
    * there are a number of places where an element needs to be initialized with
@@ -115,8 +97,8 @@ export class Application {
    *     Generic targeting use should be avoided and it's use deprecated.
    */
   add_jquery_plugins() {
-    // TODO remove instances of these in code and replace with the explicit
-    // semanticui KO plugin.
+    plugins.configure_semanticui_elements();
+
     jquery(".ui.progress:not([data-semanticui-progress])").progress();
     jquery(".ui.accordion:not([data-semanticui-accordion])").accordion();
     jquery(".ui.dropdown:not([data-semanticui-dropdown])").dropdown({
@@ -130,7 +112,7 @@ export class Application {
 
     // Enable popup functionality with a broad CSS selector here because
     // `data-content` is very basic usage of a popup. Anything more complicated
-    // should use the semanticui KO plugin.
+    // should use a `data-semanticui-popup` attribute.
     jquery("[data-content]:not([data-semanticui-popup])").popup({
       position: "top center",
       delay: {
@@ -140,8 +122,7 @@ export class Application {
     });
     jquery(".ui.menu > .item[data-tab]").tab();
 
-    /* Initialize clipboard.js using a few selectors that we are using. This
-     * isn't a great fit for Knockout custom data binding or plugin, as the
+    /* Initialize clipboard.js using a few selectors that we are using. The
      * library uses some builtin/hardcoded selectors. */
     var clipboard_global = new clipboard(
       "[data-clipboard-text], [data-clipboard-target]",

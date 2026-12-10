@@ -1,6 +1,5 @@
 {% extends "organizations/settings/base.html" %}
 
-{% load alter_field from ext_theme_tags %}
 {% load trans blocktrans from i18n %}
 {% load as_crispy_field from crispy_forms_tags %}
 
@@ -47,11 +46,8 @@
     </div>
   {% endif %}
 
-  <div data-bind="using: new OrganizationSettingsAuthorizationView()">
-    <form class="ui form"
-          method="post"
-          action="."
-          data-bind="css: { warning: show_warning }">
+  <readthedocs-organization-authorization-form>
+    <form class="ui form" method="post" action=".">
       {% csrf_token %}
 
       <div class="ui top attached segment">
@@ -108,15 +104,11 @@
       </div>
 
       <div class="ui basic fieldset segment">
-        {% alter_field form.provider data_bind="valueInit: provider, value: provider" %}
         {{ form.provider | as_crispy_field }}
 
-        <div class="ko hidden" data-bind="css: { hidden: !use_domain() }">
-          {{ form.domain | as_crispy_field }}
-        </div>
+        <div data-field="domain" hidden>{{ form.domain | as_crispy_field }}</div>
 
-        <div class="ui warning message ko hidden"
-             data-bind="css: { hidden: !show_warning() }">
+        <div class="ui warning message" hidden>
           <i class="fad fa-circle-exclamation icon"></i>
           {% blocktrans trimmed %}
             When switching authentication providers, user permissions granted
@@ -131,5 +123,5 @@
              name="submit"
              value="{% trans "Save" %}" />
     </form>
-  </div>
+  </readthedocs-organization-authorization-form>
 {% endblock organization_edit_content %}

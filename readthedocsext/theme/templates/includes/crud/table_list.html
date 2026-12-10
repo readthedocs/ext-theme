@@ -25,16 +25,6 @@
   List top menu blocks
   --------------------
 
-  .. describe:: view_binding
-
-      This is used to apply a Knockout ``data-bind``, used when the list is
-      JS/Knockout driven UI. This is the case for any list view that has dynamic
-      user interactions for each list item.
-
-      .. seealso:
-          Views like the project list view and the project detail (or project
-          version list view) show how this data binding would be configured.
-
   .. describe:: top_left_menu_items
 
       This is the block used to add list view filter elements to the top of the
@@ -68,7 +58,7 @@
 {% load trans blocktrans from i18n %}
 {% load autopaginate paginate from pagination_tags %}
 
-<div {% block view_binding %}{% endblock view_binding %}>
+<div>
   {% block top_menu %}
     <div class="ui stackable text menu">
       {% block top_left_menu_items %}
@@ -206,8 +196,7 @@
       .. describe:: list_item_start
 
           This is the opening tag for the list item. It can be used in some cases
-          to either provide a Knockout binding to the list item, or perhaps
-          customize the list item classes. Neither should be common.
+          to customize the list item classes, but this should not be common.
 
       .. describe:: list_item
 

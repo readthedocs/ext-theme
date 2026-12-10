@@ -41,10 +41,7 @@
             {% endblocktrans %}
           </p>
 
-          <a class="ui button"
-             data-bind="click: $root.show_modal('mfa-deactivate')">
-            {% trans "Deactivate" %}
-          </a>
+          <a class="ui button" data-modal="mfa-deactivate">{% trans "Deactivate" %}</a>
           <div class="ui mini modal" data-modal-id="mfa-deactivate">
             <div class="header">{% trans "Deactivate two-factor authentication?" %}</div>
             <div class="content">
