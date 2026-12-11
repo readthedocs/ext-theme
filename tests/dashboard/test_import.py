@@ -187,3 +187,13 @@ def test_import_sync_repositories_error(dashboard, repositories):
             "There was an error while syncing your remote repositories"
         )
     ).to_be_visible()
+
+
+def test_import_search_escapes_names(dashboard, repositories):
+    repository = repositories["public"]
+    repository.full_name = 'pypa/<img src="x" onerror="window.pwned = true">'
+    repository.save()
+    dashboard.open("projects_import")
+    search(dashboard, "pypa")
+    expect(result(dashboard, "pypa/<img")).to_be_visible()
+    assert dashboard.evaluate("() => window.pwned") is None

@@ -134,3 +134,10 @@ def test_error_page_go_back(dashboard, project):
     dashboard.ignore_console_error("404")
     dashboard.get_by_text("Go back").click()
     dashboard.wait_for_url(re.compile(f"/projects/{project.slug}/$"))
+
+
+def test_login_unknown_last_used_method(anonymous):
+    set_last_login_method(anonymous, "no-such-provider")
+    anonymous.open("account_login")
+    expect(anonymous.get_by_role("button", name="Log in using GitHub")).to_be_visible()
+    expect(anonymous.locator(LAST_USED)).to_have_count(0)

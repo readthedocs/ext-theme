@@ -272,3 +272,39 @@ def test_version_chip_popup_not_built(dashboard, project, build):
     expect(card).to_contain_text("Version latest")
     dashboard.wait_for_load_state("networkidle")
     expect(card.locator(".item", has_text="Documentation")).to_have_count(0)
+
+
+def test_build_view_state_survives_polling(dashboard, project, build):
+    build.state = BUILD_STATE_BUILDING
+    build.length = None
+    build.save()
+    dashboard.open("builds_detail", project.slug, build.pk)
+    clone = command_row(dashboard, "git clone")
+    clone.locator("code", has_text="git clone").click()
+    dashboard.locator("a.item", has_text="Debug").click()
+    dashboard.locator(".checkbox", has_text="Wrap output").locator("input").uncheck(
+        force=True
+    )
+    expect(output_line(dashboard, "Cloning")).to_be_visible()
+
+    add_command(build, "python -m sphinx -b pdf", "Writing PDF")
+    expect(command_row(dashboard, "-b pdf")).to_be_visible(timeout=10000)
+
+    expect(output_line(dashboard, "Cloning")).to_be_visible()
+    expect(command_row(dashboard, "pip freeze")).to_be_visible()
+    expect(dashboard.locator("table.command")).to_have_class(re.compile("single line"))
+
+
+def test_build_command_output_grows(dashboard, project, build):
+    build.state = BUILD_STATE_BUILDING
+    build.save()
+    command = add_command(
+        build, "python -m sphinx -b epub", "first line", finished=False
+    )
+    dashboard.open("builds_detail", project.slug, build.pk)
+    command_row(dashboard, "-b epub").locator("code", has_text="-b epub").click()
+    expect(output_line(dashboard, "first line")).to_be_visible()
+    command.output = "first line\nsecond line"
+    command.save()
+    expect(output_line(dashboard, "second line")).to_be_visible(timeout=10000)
+    expect(output_line(dashboard, "first line")).to_have_count(1)

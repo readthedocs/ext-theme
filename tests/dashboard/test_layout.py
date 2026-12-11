@@ -120,3 +120,17 @@ def test_tagged_projects_dropdown(dashboard, project):
     dropdown = dashboard.locator(".ui.select.dropdown", has_text="python")
     dropdown.click()
     expect(dropdown.locator(".menu")).to_be_visible()
+
+
+def test_header_project_search_opens_project(dashboard, project):
+    dashboard.open("projects_dashboard")
+    dashboard.get_by_placeholder("Search projects").fill("Pi")
+    dashboard.locator(".ui.category.search .results .result", has_text="Pip").click()
+    dashboard.wait_for_url(dashboard.url_for(f"/projects/{project.slug}/"))
+
+
+def test_dashboard_announcements_close_separately(dashboard, user):
+    dashboard.open("projects_dashboard")
+    dashboard.evaluate("() => localStorage.setItem('announcements.other', 'true')")
+    dashboard.reload()
+    expect(dashboard.locator(".ui.card", has_text="example projects")).to_be_visible()

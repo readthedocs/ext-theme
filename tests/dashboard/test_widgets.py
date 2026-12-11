@@ -68,3 +68,18 @@ def test_checkbox_help_popup(dashboard, project):
     popup = dashboard.locator(".ui.popup.visible")
     expect(popup).to_be_visible()
     assert popup.inner_html().strip() == icon.get_attribute("data-html").strip()
+
+
+def test_disabled_checkbox_help_popup(dashboard, project):
+    # Without a webhook integration, pull request builds can't be enabled and
+    # the help popup explains how to fix it
+    dashboard.open("projects_pull_requests", project.slug)
+    field = dashboard.locator(
+        ".field", has=dashboard.locator("[name=external_builds_enabled]")
+    )
+    expect(field.locator("input")).to_be_disabled()
+    field.locator("i[data-html]").hover()
+    popup = dashboard.locator(".ui.popup.visible")
+    expect(popup).to_contain_text("you need a GitHub or GitLab integration")
+    popup.get_by_role("link", name="integration").click()
+    dashboard.wait_for_url("**/integrations/")
