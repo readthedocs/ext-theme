@@ -71,9 +71,12 @@ export class ProjectSearchElement extends LightDOMElement {
         project.translation_of.name;
     }
 
-    // Use the window hostname, to support alternative dashboard domains
-    const url = new URL(project.urls.home);
-    url.hostname = window.location.hostname;
+    // Link on the current dashboard domain, which isn't always the domain
+    // from the API (alternative domains, local development ports)
+    const url = new URL(
+      new URL(project.urls.home).pathname,
+      window.location.origin,
+    );
 
     return {
       title: project.name,
