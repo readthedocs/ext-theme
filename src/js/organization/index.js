@@ -53,22 +53,18 @@ export class OrganizationCreateFormElement extends LightDOMElement {
       "https://" + slug + "-project.readthedocs-hosted.com";
   }
 
+  /**
+   * Match the slug from ``readthedocs.core.utils.slugify``, which uses
+   * Django's ``slugify`` with ``dns_safe=True``.
+   */
   slugify(val) {
-    return (
-      val
-        .toLowerCase()
-        .trim()
-        // Replace spaces, non-word chars, underscores and dashes with a single '-'
-        // Copied from Django, which is what we are using under the hood
-        // https://github.com/django/django/blob/1e9db35/django/utils/text.py#L469-L470
-        .replace(/[^\w\s-_]+/g, "-")
-        .replace(/[-\s]+/g, "-")
-        // And then also replicate our dns_safe slugging from
-        // :py:method:`readthedocs.core.utils.sluggify`
-        .replace(/[\-\_]+/g, "-")
-        .replace(/^\-+/, "")
-        .replace(/\-+$/, "")
-    );
+    return val
+      .normalize("NFKD")
+      .replace(/[^\x00-\x7f]/g, "")
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/[-\s_]+/g, "-")
+      .replace(/^-+|-+$/g, "");
   }
 }
 
