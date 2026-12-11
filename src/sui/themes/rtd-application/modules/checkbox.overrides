@@ -1,0 +1,6 @@
+// Disabled checkbox labels ignore the mouse, but the help popup often explains
+// why the checkbox is disabled, so keep the help icon hoverable
+.ui.disabled.checkbox label .icon[data-html],
+.ui.checkbox input[disabled] ~ label .icon[data-html] {
+  pointer-events: auto;
+}
