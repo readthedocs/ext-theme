@@ -2,7 +2,6 @@
 
 {% load trans blocktrans from i18n %}
 {% load crispy from crispy_forms_tags %}
-{% load alter_field from ext_theme_tags %}
 
 {% block title %}
   {% blocktrans %}Create a new organization{% endblocktrans %}
@@ -17,7 +16,7 @@
 
         <div class="ui segment">
           <div class="ui link list"
-               data-bind="semanticui: { tabs: {history: true, autoTabActivation: true} }">
+               data-semanticui-tabs='{"history": true, "autoTabActivation": true}'>
             <a class="item" data-tab="empty">
               {% comment %}
                 Show nothing when the user arrives at this page.
@@ -84,28 +83,26 @@
           {% endblocktrans %}
         </div>
 
-        <div class="ui tab"
-             data-tab="new"
-             data-bind="using: new OrganizationCreateView()">
-          <form class="ui form" action="#/new" method="post">
-            {% csrf_token %}
-            {% alter_field form.name data_bind="valueInit: name, textInput: name" %}
-            {% alter_field form.slug data_bind="valueInit:slug, text: slug, textInput: slug" %}
-            {{ form|crispy }}
+        <div class="ui tab" data-tab="new">
+          <readthedocs-organization-create-form>
+            <form class="ui form" action="#/new" method="post">
+              {% csrf_token %}
+              {{ form|crispy }}
 
-            <div class="ui segment">
-              <div class="ui list">
-                <div class="item">
-                  <div class="sub header">{% trans "Example URL for a project" %}</div>
-                  <code data-bind="text: example"></code>
+              <div class="ui segment">
+                <div class="ui list">
+                  <div class="item">
+                    <div class="sub header">{% trans "Example URL for a project" %}</div>
+                    <code data-example-url></code>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <button class="ui primary button" type="submit">
-              {% trans "Create organization" %}
-            </button>
-          </form>
+              <button class="ui primary button" type="submit">
+                {% trans "Create organization" %}
+              </button>
+            </form>
+          </readthedocs-organization-create-form>
         </div>
 
         <div class="ui bottom attached tab" data-tab="not-sure">

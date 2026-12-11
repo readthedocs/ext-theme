@@ -1,0 +1,45 @@
+<!-- djlint:off H005,H016,H030,H031 -->
+<html>
+  <body>
+    <a id="show" data-modal="example">Show</a>
+    <div class="ui mini modal" data-modal-id="example">Example</div>
+
+    <a id="submit" data-submit-form>
+      Submit
+      <form method="post" action="#submitted">
+      </form>
+    </a>
+
+    <script type="module">
+      import { expect } from "@open-wc/testing";
+      import { runTests } from "@web/test-runner-mocha";
+      import { default as jquery } from "jquery";
+
+      import { Application } from "../../application";
+
+      const app = new Application({ debug: true });
+      app.run();
+
+      runTests(async () => {
+        describe("Click actions", () => {
+          it("shows a modal", () => {
+            const modal = document.querySelector("[data-modal-id=example]");
+            expect(jquery(modal).data("module-modal")).to.be.undefined;
+            document.querySelector("#show").click();
+            expect(jquery(modal).data("module-modal")).to.not.be.undefined;
+          });
+
+          it("submits a child form", () => {
+            const form = document.querySelector("#submit > form");
+            let submitted = false;
+            form.submit = () => {
+              submitted = true;
+            };
+            document.querySelector("#submit").click();
+            expect(submitted).to.be.true;
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

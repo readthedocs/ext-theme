@@ -37,11 +37,12 @@ A few of the conventions used in templates are:
   This removes almost all need for custom CSS and custom JS driving dynamic elements.
   SemenaticUI/FomanticUI usage is covered in :doc:`stylesheets`.
 - Most of the heavy lifting in the template is still done with Django template code.
-- In places where views are interactive and more dynamic, Knockout model views
-  are used to glue some amount of JavaScript to template code.
-- FomanticUI components are configured inside HTML in the templates, using some
-  Knockout helpers like the :func:`~application.plugins.semanticui` binding.
-- You will see JSON configuration in places where we pass Django URLs or
+- In places where views are interactive and more dynamic, web components wrap
+  the template code and glue some amount of JavaScript to it.
+- FomanticUI components are configured inside HTML in the templates, using
+  ``data-semanticui-<module>`` attributes, see
+  :func:`~application.plugins.configure_semanticui_elements`.
+- You will see element attributes in places where we pass Django URLs or
   translations through to our JS.
 
 .. _FomanticUI documentation: https://fomantic-ui.com/
@@ -115,40 +116,22 @@ Common base listing template
    For a full listing and description of the blocks in the base template,
    review :ref:`the API reference <api-template-crud-list>`.
 
-Configuring views with application data
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-In the past, we relied on JS to provide frontend code with backend data, but to
-avoid executed inline code this can use JSON instead, using the
-:js:func:`~application.plugins.jsonInit` data binding.
+Configuring web components with application data
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Because of growing concerns with CSP, we avoid inline scripts entirely. However,
 with an application that is split between backend Python and frontend code we do
 need to pass some information between the two. The API is used whenever we can,
 but it also has it's own limitations.
 
-Instead of using inline scripts to configure Knockout views, we only need to
-pass in the relevant configuration between the HTML template and our JS. To do
-this we are using JSON.
-
-In several places, templates use HTML like the following to pass in
-configuration to a Knockout view:
+Templates pass configuration to web components with element attributes:
 
 .. code:: html
 
-    <script type="application/json" data-bind="jsonInit: config">
-    {
-      "api_url": "{% url "projects-versions-list" project.slug %}",
-      "errors": {
-        "noResults": "{% filter escapejs %}{% trans "No matching versions found" %}{% endfilter %}"
-      }
-    }
-    </script>
-
-:func:`~application.plugins.jsonInit` is a custom Knockout binding which reads
-the JSON in the HTML template into a view observable attribute, ``config``. The
-Knockout view can then use this configuration directly, and any observables
-using ``config`` will be updated on page load.
+    <readthedocs-version-search url="{% url "projects-versions-list" project.slug %}"
+                                no-results="{% trans "No matching versions found" %}">
+      ...
+    </readthedocs-version-search>
 
 This keeps URL rendering in the HTML template, it keeps translation strings
 almost entirely in the HTML template, and avoids having to do nonces/etc to

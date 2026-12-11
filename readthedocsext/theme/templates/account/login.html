@@ -26,11 +26,12 @@
 {% block content_body %}
   {% get_providers as socialaccount_providers %}
 
-  {# SECURITY: always use escapejs when including user input in a JS context, like data-bind #}
-  <div data-bind="using: LoginView({last_tab: '{{ last_login_tab|escapejs }}', last_method: '{{ last_login_method|escapejs }}'})">
+  <readthedocs-login-methods last-method="{{ last_login_method }}"
+                             last-tab="{{ last_login_tab|default:"vcs" }}"
+                             remember>
     <div class="ui basic horizontally fitted segment">
       <div class="ui small stackable teal centered fluid wrapping menu"
-           data-bind="semanticui: {tabs: { autoTabActivation: last_tab() }}">
+           data-semanticui-tabs="true">
 
         <a class="item" data-tab="vcs">
           <i class="fas fa-cloud icon"></i>
@@ -41,7 +42,7 @@
 
         {# If allowed providers is given, disable the email menu item #}
         <a class="{% if allowed_providers %}disabled{% endif %} item"
-           data-bind="semanticui: { popup: popup_login_method('email') }"
+           data-last-used="email"
            data-tab="email">
           <i class="fas fa-envelope icon"></i>
           {% block authentication_email_text %}
@@ -100,7 +101,7 @@
             <a class="item" href="{% url 'account_reset_password' %}">{% trans "Forgot your password?" %}</a>
             <div class="right menu">
               <button class="ui primary button"
-                      data-bind="click: save_login_method.bind($data, 'email')"
+                      data-save-login-method="email"
                       type="submit">{% trans "Log in" %}</button>
             </div>
           </div>
@@ -115,7 +116,8 @@
 
           <button class="ui button"
                   type="submit"
-                  data-bind="click: save_login_method.bind($data, 'sso'), semanticui: { popup: popup_login_method('sso') }"
+                  data-last-used="sso"
+                  data-save-login-method="sso"
                   title="{% trans "Single sign-on" %}">
             <i class="fas fa-shield-alt icon" aria-hidden="true"></i>
             {% trans "Log in using single sign-on" %}
@@ -123,7 +125,7 @@
         </a>
       </div>
     {% endif %}
-  </div>
+  </readthedocs-login-methods>
 
   {% block authentication_extra %}
   {% endblock authentication_extra %}

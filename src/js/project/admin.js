@@ -1,7 +1,4 @@
 import jquery from "jquery";
-import ko from "knockout";
-
-import { Registry } from "../application/registry";
 
 import { html, nothing, render } from "lit";
 import { when } from "lit/directives/when.js";
@@ -262,201 +259,171 @@ customElements.define(
 );
 
 /**
- * Project automation rule form view
+ * Project automation rule form
  *
- * @param {Object} automation_rule - Initial instance data, optional
+ * The custom match pattern field is only enabled for custom matches, and the
+ * ``[data-match]`` message for the predefined match is shown.
  */
-export class ProjectAutomationRuleView {
-  static view_name = "ProjectAutomationRuleView";
+export class AutomationRuleFormElement extends LightDOMElement {
+  connectedCallback() {
+    super.connectedCallback();
+    this.predefined = this.querySelector(
+      "[name=version_predefined_match_pattern]",
+    );
+    this.predefined.addEventListener("change", () => this.update());
+    this.update();
+  }
 
-  constructor(automation_rule) {
-    this.version_predefined_match_pattern = ko.observable();
-    this.is_version_match_pattern_visible = ko.computed(() => {
-      const version_predefined_match_pattern =
-        this.version_predefined_match_pattern();
-      return version_predefined_match_pattern === "custom-match";
-    });
-    this.is_all_versions = ko.computed(() => {
-      return this.version_predefined_match_pattern() === "all-versions";
-    });
-    this.is_semver_versions = ko.computed(() => {
-      return this.version_predefined_match_pattern() === "semver-versions";
-    });
-    this.is_custom = ko.computed(() => {
-      return this.version_predefined_match_pattern() === "custom-match";
-    });
+  update() {
+    const value = this.predefined.value;
+    this.querySelector("[name=version_match_pattern]").disabled =
+      value !== "custom-match";
+    const messages = this.querySelectorAll("[data-match]");
+    for (const message of messages) {
+      message.hidden = message.dataset.match !== value;
+    }
+    // Form messages are only shown with the ``visible`` class
+    this.querySelector(".message").classList.toggle(
+      "visible",
+      [...messages].some((message) => !message.hidden),
+    );
   }
 }
-Registry.add_view(ProjectAutomationRuleView);
+
+customElements.define(
+  "readthedocs-automation-rule-form",
+  AutomationRuleFormElement,
+);
 
 /**
- * Project redirect rule form view
+ * Project redirect form
  *
- * @param {Object} redirect - Initial instance data, optional
+ * Shows an example of the redirect, and enables the URL fields used by the
+ * selected redirect type.
  */
-export class ProjectRedirectView {
-  static view_name = "ProjectRedirectView";
+export class RedirectFormElement extends LightDOMElement {
+  connectedCallback() {
+    super.connectedCallback();
+    this.type = this.querySelector("[name=redirect_type]");
+    this.fromUrl = this.querySelector("[name=from_url]");
+    this.toUrl = this.querySelector("[name=to_url]");
+    for (const field of [this.type, this.fromUrl, this.toUrl]) {
+      field.addEventListener("change", () => this.update());
+      field.addEventListener("input", () => this.update());
+    }
+    this.update();
+  }
 
-  constructor(redirect) {
-    this.redirect_type = ko.observable();
-    this.from_url = ko.observable("");
-    this.to_url = ko.observable("");
+  update() {
+    const type = this.type.value;
+    const lang = html`/<span class="ui violet text">$lang</span>`;
+    const version = html`/<span class="ui violet text">$version</span>`;
+    const file = html`/**/<span class="ui violet text">$file</span>`;
+    const fromUrl = this.fromUrl.value;
+    const toUrl = this.toUrl.value;
 
-    this.is_example_disabled = ko.observable(false);
-    this.is_from_url_visible = ko.observable();
-    this.is_to_url_visible = ko.observable();
+    const examples = {
+      prefix: [html`${fromUrl}faq.html`, html`${lang}${version}/faq.html`],
+      page: [
+        html`${lang}${version}/${fromUrl.replace(/^\/+/, "")}`,
+        html`${lang}${version}/${toUrl.replace(/^\/+/, "")}`,
+      ],
+      exact: [html`${fromUrl}`, html`${toUrl}`],
+      clean_url_to_html: [html`${file}/`, html`${file}.html`],
+      html_to_clean_url: [html`${file}.html`, html`${file}/`],
+    };
+    const example = examples[type];
 
-    // HTML prefix content for from field, don't use user input here
-    this.redirect_from_prefix = ko.computed(() => {
-      const redirect_type = this.redirect_type();
-      const lang_part = `/<span class="ui violet text">$lang</span>`;
-      const version_part = `/<span class="ui violet text">$version</span>`;
-
-      if (redirect_type === "page") {
-        return `${lang_part}${version_part}/`;
-      } else if (redirect_type === "clean_url_to_html") {
-        return `/**/<span class="ui violet text">$file</span>/`;
-      } else if (redirect_type === "html_to_clean_url") {
-        return `/**/<span class="ui violet text">$file</span>.html`;
-      }
-      return "";
-    });
-    // User input for from field as text, no HTML allowed
-    this.redirect_from = ko.computed(() => {
-      const from_url = this.from_url();
-      const redirect_type = this.redirect_type();
-      if (redirect_type === "prefix") {
-        return from_url + "faq.html";
-      } else if (redirect_type === "page") {
-        return from_url.replace(/^\/+/, "");
-      } else if (redirect_type === "exact") {
-        return from_url;
-      }
-      return "";
-    });
-    // HTML prefix content for to field, don't use user input here.
-    this.redirect_to_prefix = ko.computed(() => {
-      const redirect_type = this.redirect_type();
-      const lang_part = `/<span class="ui violet text">$lang</span>`;
-      const version_part = `/<span class="ui violet text">$version</span>`;
-
-      if (redirect_type === "prefix") {
-        return `${lang_part}${version_part}/faq.html`;
-      } else if (redirect_type === "page") {
-        return `${lang_part}${version_part}/`;
-      } else if (redirect_type === "clean_url_to_html") {
-        return `/**/<span class="ui violet text">$file</span>.html`;
-      } else if (redirect_type === "html_to_clean_url") {
-        return `/**/<span class="ui violet text">$file</span>/`;
-      }
-      return "";
-    });
-    // User input for to field as text, no HTML allowed
-    this.redirect_to = ko.computed(() => {
-      const to_url = this.to_url();
-      const redirect_type = this.redirect_type();
-      if (redirect_type === "page") {
-        return to_url.replace(/^\/+/, "");
-      } else if (redirect_type === "exact") {
-        return to_url;
-      }
-      return "";
-    });
-
-    this.redirect_type.subscribe((redirect_type) => {
-      if (["prefix", "page", "exact"].includes(redirect_type)) {
-        this.is_example_disabled(false);
-        let is_to_url_visible = true;
-
-        // Update visibility
-        if (redirect_type == "prefix") {
-          is_to_url_visible = false;
-        }
-        this.is_from_url_visible(true);
-        this.is_to_url_visible(is_to_url_visible);
-      } else if (
-        ["clean_url_to_html", "html_to_clean_url"].includes(redirect_type)
-      ) {
-        this.is_example_disabled(false);
-        this.is_from_url_visible(false);
-        this.is_to_url_visible(false);
-      } else {
-        this.is_example_disabled(true);
-        this.is_from_url_visible(false);
-        this.is_to_url_visible(false);
-      }
-    });
+    const segment = this.querySelector("[data-redirect-example]");
+    segment.classList.toggle("disabled", !example);
+    segment.firstElementChild.hidden = !example;
+    this.fromUrl.disabled = !["prefix", "page", "exact"].includes(type);
+    this.toUrl.disabled = !["page", "exact"].includes(type);
+    if (example) {
+      render(example[0], this.querySelector("[data-redirect-from]"));
+      render(example[1], this.querySelector("[data-redirect-to]"));
+    }
   }
 }
-Registry.add_view(ProjectRedirectView);
+
+customElements.define("readthedocs-redirect-form", RedirectFormElement);
 
 /**
- * Project sharing form view
+ * Project sharing form
  *
- * @param {Object} share - Initial instance data, optional
+ * The password field is only shown for password access, and the versions
+ * field when the share doesn't allow all versions.
  */
-export class ProjectTemporaryAccessView {
-  static view_name = "ProjectTemporaryAccessView";
+export class TemporaryAccessFormElement extends LightDOMElement {
+  connectedCallback() {
+    super.connectedCallback();
+    this.accessType = this.querySelector("[name=access_type]");
+    this.allowAll = this.querySelector("[name=allow_all]");
+    this.accessType.addEventListener("change", () => this.update());
+    this.allowAll.addEventListener("change", () => this.update());
+    this.update();
+  }
 
-  constructor(share) {
-    this.access_type = ko.observable();
-    this.show_password_field = ko.computed(() => {
-      return this.access_type() == "password";
-    });
-
-    this.allow_all = ko.observable(share.allow_all);
-    this.show_versions_list = ko.computed(() => {
-      return this.allow_all() === false;
-    });
+  update() {
+    this.querySelector("[data-field=password]").hidden =
+      this.accessType.value !== "password";
+    this.querySelector("[data-field=versions]").hidden = this.allowAll.checked;
   }
 }
-Registry.add_view(ProjectTemporaryAccessView);
+
+customElements.define(
+  "readthedocs-temporary-access-form",
+  TemporaryAccessFormElement,
+);
 
 /**
- * Project token form view
+ * Project token form
  *
  * The expiration date is only used with a custom expiration.
  */
-export class ProjectTokenView {
-  static view_name = "ProjectTokenView";
+export class TokenFormElement extends LightDOMElement {
+  connectedCallback() {
+    super.connectedCallback();
+    this.expiresIn = this.querySelector("[name=expires_in]");
+    this.expiresIn.addEventListener("change", () => this.update());
+    this.update();
+  }
 
-  constructor() {
-    this.expires_in = ko.observable();
-    this.is_custom_expiration = ko.computed(() => {
-      return this.expires_in() === "custom";
+  update() {
+    this.querySelector("[name=expiration_date]").disabled =
+      this.expiresIn.value !== "custom";
+  }
+}
+
+customElements.define("readthedocs-token-form", TokenFormElement);
+
+/**
+ * Chart for search and traffic analytics
+ *
+ * The chart configuration is loaded from an ``application/json`` script
+ * element, so that data, labels, and localized strings can be handled from
+ * the templates. Chart.js is large, so it is loaded asynchronously.
+ */
+export class ChartElement extends LightDOMElement {
+  connectedCallback() {
+    super.connectedCallback();
+    const config = JSON.parse(
+      this.querySelector("script[type='application/json']").textContent,
+    );
+    for (const dataset of config.data.datasets) {
+      dataset.backgroundColor = "rgb(65, 131, 196, 0.8)";
+      dataset.borderColor = "rgb(65, 131, 196, 1)";
+      dataset.pointBorderColor = "rgb(65, 131, 196, 1)";
+      dataset.borderWidth = 2;
+    }
+    import(
+      /* webpackChunkName: "chartjs" */
+      "chart.js"
+    ).then(({ default: chartjs }) => {
+      new chartjs(this.querySelector("canvas"), config);
+      this.classList.remove("loading");
     });
   }
 }
-Registry.add_view(ProjectTokenView);
 
-/**
- * Project search analytics view
- *
- * Search analytics chart data and config is loaded from an inline
- * application/json script block, so that data, labels, and localized strings
- * can be handled from the templates.
- *
- * @param {Element} elem - Element that view is attached to
- */
-export class ProjectSearchAnalyticsView {
-  static view_name = "ProjectSearchAnalyticsView";
-
-  constructor() {
-    this.config = ko.observable();
-    this.is_loading = ko.observable(true);
-    this.config.subscribe((config) => {
-      this.is_loading(false);
-    });
-  }
-}
-Registry.add_view(ProjectSearchAnalyticsView);
-
-/**
- * Project traffic analytics view
- *
- * This is identical to search analytics currently
- */
-export class ProjectTrafficAnalyticsView extends ProjectSearchAnalyticsView {
-  static view_name = "ProjectTrafficAnalyticsView";
-}
-Registry.add_view(ProjectTrafficAnalyticsView);
+customElements.define("readthedocs-chart", ChartElement);

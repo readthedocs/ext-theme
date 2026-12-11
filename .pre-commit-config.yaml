@@ -6,6 +6,8 @@ repos:
     hooks:
       - id: prettier
         args: ["--write", "."]
+        # Every run formats the whole repository, so run it once
+        require_serial: true
         # Prettier should already do this for us, see `.prettierignore`.
         #types_or: [css, javascript, json]
 

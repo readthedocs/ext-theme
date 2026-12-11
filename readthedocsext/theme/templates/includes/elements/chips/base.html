@@ -17,10 +17,11 @@
   The following blocks are available for override:
 
 {% endcomment %}
-{# This is probably used inside another KO `with` binding, so we need to reference the root ApplicationView #}
-<div data-bind="with: $root.PopupcardView({% spaceless %}{% block chip_view_params %}{% endblock chip_view_params %}{% endspaceless %})">
+<readthedocs-popupcard {% spaceless %}
+                       {% block chip_view_params %}
+                       {% endblock chip_view_params %}
+                       {% endspaceless %}>
   <a class="ui {% spaceless %}{% block chip_classes %}basic{% endblock chip_classes %}{% endspaceless %} chip label"
-     data-bind="semanticui: { popup: popup_config() }"
      href="{% spaceless %}{% block chip_url %}{% endblock chip_url %}{% endspaceless %}">
 
     {% comment "rst" %}
@@ -69,9 +70,8 @@
       </div>
     {% endblock chip_detail %}
   </a>
-  <div class="ui flowing popup" data-bind="using: data">
-    <div class="ui small basic horizontal card"
-         data-bind="css: { loading: $parent.is_loading() }">
+  <div class="ui flowing popup">
+    <div class="ui small basic horizontal loading card">
 
       {% comment "rst" %}
 
@@ -84,7 +84,7 @@
       {% block popupcard_image %}
       {% endblock popupcard_image %}
 
-      <div class="content" data-bind="if: $parent.is_loaded()">
+      <div class="content" data-loaded hidden>
 
         {% comment "rst" %}
 
@@ -137,7 +137,7 @@
         </div>
       </div>
 
-      <div class="extra content" data-bind="if: $parent.is_loaded()">
+      <div class="extra content" data-loaded hidden>
         {% comment "rst" %}
 
             .. describe:: popupcard_extra
@@ -151,4 +151,4 @@
       </div>
     </div>
   </div>
-</div>
+</readthedocs-popupcard>

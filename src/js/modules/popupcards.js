@@ -1,120 +1,115 @@
-import ko from "knockout";
 import jquery from "jquery";
+import { html, render } from "lit";
+import { map } from "lit/directives/map.js";
+import { unsafeHTML } from "lit/directives/unsafe-html.js";
+import DOMPurify from "dompurify";
 
-import { Registry } from "../application/registry";
+import { LightDOMElement } from "../application/elements";
+import { updateStatusIcon } from "../build/status";
 
-export class PopupcardView {
-  static view_name = "PopupcardView";
+/**
+ * Chip with a popup card, see ``includes/elements/chips/base.html``
+ *
+ * The popup card details are fetched from the API when the popup is first
+ * shown. Until then, the card shows a loading state.
+ *
+ * - ``[data-docs-url]`` links point to the documentation URL from the API,
+ *   and ``[data-docs-url-text]`` links show the URL as text too.
+ * - ``[data-build-status-icon]`` icons are updated from the build API
+ *   response.
+ * - ``[data-notifications]`` lists the notification headers, if
+ *   ``notifications-url`` is given.
+ *
+ * @property {String} url - API URL for the popup card details, optional
+ * @property {String} notificationsUrl - Notifications API URL, optional
+ */
+export class PopupcardElement extends LightDOMElement {
+  static properties = {
+    url: { type: String },
+    notificationsUrl: { type: String, attribute: "notifications-url" },
+  };
 
-  constructor(url, url_notifications) {
-    this.url = url;
-    this.url_notifications = url_notifications;
-
-    /** @observable {Boolean} Is the popup showing currently? */
-    this.is_showing = ko.observable(false);
-    this.is_showing.subscribe((is_showing) => {
-      if (is_showing) {
+  connectedCallback() {
+    super.connectedCallback();
+    jquery(this.querySelector(".chip")).popup({
+      hoverable: true,
+      delay: {
+        show: 200,
+        hide: 200,
+      },
+      onShow: () => {
         this.fetch();
-      }
+      },
     });
-    /** @observable {Boolean} Is the popup loading from the API? */
-    this.is_loading = ko.observable(false);
-    /** @observable {Boolean} Is the popup loading from the API? */
-    this.is_loaded = ko.observable(false);
-
-    /** @computed */
-    this.popup = ko.observable();
-    /** @computed */
-    this.popup_config = ko.computed(() => {
-      const popup = this.popup();
-      if (ko.computedContext.isInitial()) {
-        return {
-          hoverable: true,
-          delay: {
-            show: 200,
-            hide: 200,
-          },
-          onShow: () => {
-            this.is_showing(true);
-          },
-          onHide: () => {
-            this.is_showing(false);
-          },
-        };
-      } else {
-        return popup;
-      }
-    });
-
-    /** @observable {Object} The response object from the API */
-    this.data = ko.observable();
-    /** @observableArray {Object} Notifications from the API, if ``url_notifications`` was given */
-    this.notifications = ko.observableArray();
-
-    this.promise = null;
-    this.promise_notifications = null;
   }
 
   fetch() {
-    this.fetch_notifications();
+    if (this.request) {
+      return;
+    }
+    if (this.notificationsUrl) {
+      jquery
+        .getJSON(this.notificationsUrl, { state__in: "read,unread" })
+        .then((data) => this.showNotifications(data.results || []))
+        .catch((err) => {
+          console.debug("Error fetching notifications:", err.responseJSON);
+        });
+    }
     if (!this.url) {
       // This popupcard is for a local only request, there might not be an API
       // to request from.
-      this.data({});
-      this.is_loaded(true);
-      this.is_loading(false);
+      this.request = Promise.resolve();
+      this.showData({});
       return;
     }
-    if (this.promise) {
-      return this.promise;
-    }
-    this.promise = new Promise((resolve, reject) => {
-      if (this.is_loaded()) {
-        return resolve(data);
-      }
-      this.is_loading(true);
-      jquery
-        .getJSON(this.url)
-        .then((data) => {
-          this.data(data);
-          this.is_loaded(true);
-          this.is_loading(false);
-          return resolve(data);
-        })
-        .catch((err) => {
-          reject(err);
-        });
-    }).catch((err) => {
-      console.debug("Error fetching from API:", err.responseJSON);
-      this.is_loading(false);
-      this.is_loaded(false);
-    });
-  }
-
-  /** Fetch non-dismissed notifications, only once and only if a URL was given */
-  fetch_notifications() {
-    if (!this.url_notifications || this.promise_notifications) {
-      return;
-    }
-    this.promise_notifications = jquery
-      .getJSON(this.url_notifications, { state__in: "read,unread" })
-      .then((data) => {
-        this.notifications(data.results || []);
-      })
+    this.request = jquery
+      .getJSON(this.url)
+      .then((data) => this.showData(data))
       .catch((err) => {
-        console.debug(
-          "Error fetching notifications from API:",
-          err.responseJSON,
-        );
+        console.debug("Error fetching from API:", err.responseJSON);
+        this.request = null;
+        this.querySelector(".card").classList.remove("loading");
       });
   }
 
-  show() {
-    this.is_showing(true);
+  showData(data) {
+    this.querySelector(".card").classList.remove("loading");
+    for (const elem of this.querySelectorAll("[data-loaded]")) {
+      elem.hidden = false;
+    }
+    const url = data.urls?.documentation;
+    for (const elem of this.querySelectorAll("[data-docs-url]")) {
+      elem.hidden = !url;
+      elem.href = url;
+      if (elem.hasAttribute("data-docs-url-text")) {
+        elem.textContent = url;
+      }
+    }
+    for (const elem of this.querySelectorAll("[data-build-status-icon]")) {
+      updateStatusIcon(elem, data);
+    }
   }
 
-  hide() {
-    this.is_showing(false);
+  showNotifications(notifications) {
+    const container = this.querySelector("[data-notifications]");
+    if (!container) {
+      return;
+    }
+    render(
+      map(
+        notifications.filter((notification) => notification.message),
+        ({ message }) => html`
+          <div class="ui small notification message ${message.type}">
+            <div class="header">
+              <i class="fad ${message.icon_classes} icon"></i>
+              <span>${unsafeHTML(DOMPurify.sanitize(message.header))}</span>
+            </div>
+          </div>
+        `,
+      ),
+      container,
+    );
   }
 }
-Registry.add_view(PopupcardView);
+
+customElements.define("readthedocs-popupcard", PopupcardElement);

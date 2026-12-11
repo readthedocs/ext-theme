@@ -112,20 +112,9 @@
       {% else %}
         {# Search for new version to activate #}
         {% block project_version_form_search %}
-          <div data-bind="using: ProjectVersionCreateView()">
-
-            {# Pass information from Django into site JS, avoid CSP as inline JS #}
-            <script type="application/json" data-bind="jsonInit: config">
-              {
-                "api_url": "{% url "projects-versions-list" project.slug %}",
-                "errors": {
-                  "noResults": "{% filter escapejs %}{% trans "No matching versions found" %}{% endfilter %}"
-                }
-              }
-            </script>
-
-            <div class="ui fluid very short scrolling search"
-                 data-bind="semanticui: {search: search_config()}">
+          <readthedocs-version-search url="{% url "projects-versions-list" project.slug %}"
+                                      no-results="{% trans "No matching versions found" %}">
+            <div class="ui fluid very short scrolling search">
               <div class="ui fluid icon large input">
                 <input class="ui text"
                        type="text"
@@ -172,7 +161,7 @@
                 </div>
               {% endif %}
             {% endblock version_create_placeholder %}
-          </div>
+          </readthedocs-version-search>
         {% endblock project_version_form_search %}
       {% endif %}
 

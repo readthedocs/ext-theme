@@ -5,8 +5,7 @@
 {% block top_left_menu_items %}
   <div class="header item">{% trans "Projects tagged" %}</div>
   <div class="active item">
-    <div class="ui link select dropdown"
-         data-bind="semanticui: {dropdown: {}}">
+    <div class="ui link select dropdown" data-semanticui-dropdown='{}'>
       {{ tag }}
       <i class="fa-solid fa-caret-down icon"></i>
       <div class="menu">

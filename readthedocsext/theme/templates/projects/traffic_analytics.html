@@ -23,8 +23,7 @@
   {% if not enabled %}
     {% include "organizations/includes/feature_disabled.html" with project=project plan="Advanced" %}
   {% endif %}
-  <div class="{% if not enabled %}ui basic fitted disabled segment{% endif %}"
-       data-bind="using: ProjectTrafficAnalyticsView()">
+  <div class="{% if not enabled %}ui basic fitted disabled segment{% endif %}">
 
     {% include "projects/partials/edit/traffic_list.html" with objects=top_pages_200 show_addons_link=True show_filter=True http_status=200 %}
 
@@ -34,9 +33,9 @@
         <div class="sub header">{% trans "For the last month" %}</div>
       </h3>
 
-      <div class="ui loading segment" data-bind="css: {loading: is_loading()}">
-        <canvas width="400" height="150" data-bind="chart: config"></canvas>
-        <script type="application/json" data-bind="jsonInit: config">
+      <readthedocs-chart class="ui loading segment">
+        <canvas width="400" height="150"></canvas>
+        <script type="application/json">
         {
           "type": "line",
           "data": {
@@ -64,7 +63,7 @@
           }
         }
         </script>
-      </div>
+      </readthedocs-chart>
 
       <h3 class="ui small header">
         {% trans "Not found pages (404)" %}
