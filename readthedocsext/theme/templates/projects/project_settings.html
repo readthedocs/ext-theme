@@ -375,38 +375,6 @@
         </td>
       </tr>
 
-      {# Only Business has private projects. The levels are set in three places, so they are described together. #}
-      {% if allow_private_repos %}
-        <tr class="middle aligned">
-          <td>
-            <div class="ui tiny truncating header">
-              <i class="fa-duotone fa-lock icon"></i>
-              <div class="content">
-                <a href="{% url "projects_edit" project.slug %}">{% trans "Privacy" %}</a>
-                <div class="sub header">
-                  {% blocktrans trimmed with level=project.get_privacy_level_display %}
-                    Dashboard: {{ level }}
-                  {% endblocktrans %}
-                  {% if default_version %}
-                    ·
-                    {% blocktrans trimmed with level=default_version.get_privacy_level_display %}
-                      Default version: {{ level }}
-                    {% endblocktrans %}
-                  {% endif %}
-                  {% if project.external_builds_enabled %}
-                    ·
-                    {% blocktrans trimmed with level=project.get_external_builds_privacy_level_display %}
-                      Pull requests: {{ level }}
-                    {% endblocktrans %}
-                  {% endif %}
-                </div>
-              </div>
-            </div>
-          </td>
-          <td class="right aligned collapsing"></td>
-        </tr>
-      {% endif %}
-
       {# Who has access: maintainers on Community, teams on Business #}
       {% if USE_ORGANIZATIONS %}
         {% with organization=project.organizations.first %}
