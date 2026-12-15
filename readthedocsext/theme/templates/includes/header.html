@@ -57,7 +57,7 @@ active_item
             {# djlint:off H021 #}
             <i class="fad fa-bars large icon" style="--fa-secondary-opacity: 0.8;"></i>
             {# djlint:on #}
-            <div class="menu">
+            <div class="left menu">
               {% if request.user.is_authenticated %}
                 {% include "includes/utils/header_menus.html" %}
               {% else %}
