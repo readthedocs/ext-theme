@@ -19,3 +19,6 @@ docs/out/
 
 # VS code generated files
 .vscode/
+
+# Agent working context
+.agents/context/
