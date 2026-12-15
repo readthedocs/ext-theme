@@ -410,6 +410,17 @@
         {% paginate using "includes/crud/pagination.html" %}
       {% endif %}
 
+      {% comment "rst" %}
+
+      .. describe:: list_footer
+
+          Content below the list and its pagination. The ``paginator`` and
+          ``page_obj`` variables are available here.
+
+      {% endcomment %}
+      {% block list_footer %}
+      {% endblock list_footer %}
+
     {% endblock list %}
   {% endif %}
 </div>
