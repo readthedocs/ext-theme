@@ -27,6 +27,10 @@
     {% trans "Activate a version to start your first build." %}
   {% endif %}
 {% endblock list_placeholder_text_empty %}
+{% block list_placeholder_text %}
+  {{ block.super }}
+  {% include "builds/partials/build_list_limit.html" %}
+{% endblock list_placeholder_text %}
 
 {% block list_item_right_buttons %}
   {% comment %}
@@ -107,25 +111,7 @@
 {% endblock list_item_extra_items %}
 
 {% block list_footer %}
-  {% comment %}
-    Logged out users only get the most recent builds. ``paginator`` isn't
-    defined on pages after the last one, so count the builds there instead.
-  {% endcomment %}
-  {% if max_builds %}
-    {% if page_obj and not page_obj.has_next and paginator.count >= max_builds or invalid_page and build_qs.count >= max_builds %}
-      {% url "account_login" as url_login %}
-      <div class="ui info message">
-        {% if filter.form.changed_data %}
-          {% blocktrans trimmed with max_builds=max_builds %}
-            Only the {{ max_builds }} most recent matching builds are available here.
-          {% endblocktrans %}
-        {% else %}
-          {% blocktrans trimmed with max_builds=max_builds %}
-            Only the {{ max_builds }} most recent builds are available here.
-          {% endblocktrans %}
-        {% endif %}
-        <a href="{{ url_login }}?next={{ request.get_full_path|urlencode:"" }}">{% trans "Log in to see older builds" %}</a>.
-      </div>
-    {% endif %}
+  {% if not page_obj.has_next %}
+    {% include "builds/partials/build_list_limit.html" %}
   {% endif %}
 {% endblock list_footer %}
