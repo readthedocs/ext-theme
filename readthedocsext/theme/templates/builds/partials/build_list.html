@@ -105,3 +105,9 @@
     </div>
   {% endif %}
 {% endblock list_item_extra_items %}
+
+{% block list_footer %}
+  {% if not page_obj.has_next %}
+    {% include "builds/partials/build_list_limit.html" %}
+  {% endif %}
+{% endblock list_footer %}
