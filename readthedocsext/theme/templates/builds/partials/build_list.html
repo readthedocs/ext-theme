@@ -27,10 +27,6 @@
     {% trans "Activate a version to start your first build." %}
   {% endif %}
 {% endblock list_placeholder_text_empty %}
-{% block list_placeholder_text %}
-  {{ block.super }}
-  {% include "builds/partials/build_list_limit.html" %}
-{% endblock list_placeholder_text %}
 
 {% block list_item_right_buttons %}
   {% comment %}
