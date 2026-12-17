@@ -16,12 +16,11 @@
         action="{% provider_login_url provider.id process=process scope=scope auth_params=auth_params %}">
     {% csrf_token %}
 
-    {# SECURITY: always use escapejs when including user input in a JS context, like data-bind #}
-    {# djlint: off D018 #}
     <button class="ui {{ button_classes }} button"
-            data-bind="click: save_login_method.bind($data, '{{ provider.id|escapejs }}'), semanticui: { popup: popup_login_method('{{ provider.id|escapejs }}', '{{ popup_position|default:"right center" }}') }"
+            data-last-used="{{ provider.id }}"
+            data-last-used-position="{{ popup_position|default:"right center" }}"
+            data-save-login-method="{{ provider.id }}"
             type="submit">
-      {# djlint: on #}
 
       <i class="fa-brands fa-{{ provider.name|lower }} icon"></i>
       {% blocktrans trimmed with provider_name=provider.app.name|default:provider.name verbiage=verbiage|default:'Connect to' %}

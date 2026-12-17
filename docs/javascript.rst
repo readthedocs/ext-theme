@@ -7,20 +7,19 @@ the sources here.
 - Try not to write JS first. If you are trying to do something with JS code,
   there is a good chance the FomanticUI component already does what you want
   natively.
-- If you need JS for a dynamic view, it should be encapsulated in a view class,
-  and should not be native jQuery, a one-off ``<script>`` in a template.
-- Don't use jQuery directly, stick to using two way bindings through Knockout.
-  It's confusing to have jQuery sprinkled in to model view style code that is
-  already performing two way binding between JS and our templates.
+- If you need JS for a dynamic view, it should be encapsulated in a web
+  component, and should not be native jQuery or a one-off ``<script>`` in a
+  template.
 
 Here are a few places you probably want to understand more about our JS:
 
-:class:`ApplicationView`
-    The top level model view, a wrapper that provides globals to templates
+:func:`~application.plugins.configure_semanticui_elements`
+    You'll see this used a lot. Templates configure FomanticUI modules with a
+    ``data-semanticui-<module>`` attribute.
 
-:func:`application.plugins.semanticui`
-    You'll see this used a lot. It's used to instantiate SemanticUI modules
-    from templates.
+:func:`~application.actions.add_click_actions`
+    Common click actions, like showing a modal, that don't need a web
+    component of their own.
 
 Standards
 ---------
@@ -37,13 +36,14 @@ Code must be automatically formatted by Prettier to pass CI.
 Dependencies
 ------------
 
-Knockout.js
-   To reuse much of the code we already have, Knockout.js was used for what API
-   driven interfaces we do have. Where possible, views are driven by application
-   logic and Django templates however.
+Lit
+   Web components are written with Lit. Most components render into the light
+   DOM, using :js:class:`LightDOMElement`, so FomanticUI styles apply inside
+   them.
 
-   UI that requires dynamic manipulation, two-way data binding, or API reponse
-   rendering will use Knockout.js.
+   Many components wrap markup rendered by the Django templates and enhance
+   it, instead of rendering all of their markup in JavaScript. This keeps
+   translations and URLs in the templates.
 
 Tools used
 ----------
@@ -61,64 +61,30 @@ Prettier
    Prettier. The default configuration is used.
 
 
-Using Knockout
---------------
+Writing a web component
+-----------------------
 
-When to use Knockout?
-~~~~~~~~~~~~~~~~~~~~~
+Add the component to a module under ``src/js/``, and make sure that module is
+imported into the application at ``src/js/application/index.js``. Defining the
+element with ``customElements.define()`` makes it available to all templates.
 
-Knockout.js will be required if you want to use API data in a view or want two
-way data binding on DOM elements. Two way data binding means underlying data on
-the JS view can update the DOM and updates to the DOM can update the underlying
-data. This is important for providing user feedback into the page display. For
-example, a user expanding an output line on the build detail page updates the
-data model for the currently selected build command, the currently selected
-build output line, and deselects all previously selected commands/lines.
-
-For this project, if you find yourself writing jQuery or any JS really, you
-should be writing a Knockout view.
-
-Writing a new view
-~~~~~~~~~~~~~~~~~~
-
-You can add a new view in a new path, ``src/js/foo/index.js`` for example, and
-make sure that file is imported into the application at
-``src/js/application/index.js``.
-
-You will need to register the new view with the application instance, similar to
-this:
-
-https://github.com/readthedocs/ext-theme/blob/e5662b931a9363dd6e3f6af1d595d5d4759278c7/src/js/build/list.js#L74
-
-This makes the view available to the root Knockout view, essentially a global in
-the application JS.
-
-How do I use a view?
-~~~~~~~~~~~~~~~~~~~~
-
-The view above is used in our build listing view:
-
-https://github.com/readthedocs/ext-theme/blob/e5662b931a9363dd6e3f6af1d595d5d4759278c7/readthedocsext/theme/templates/builds/partials/build_list.html#L9
-
-The resulting HTML is something like:
+Then wrap the template markup with the new element:
 
 .. code:: html
 
-   <div data-bind="with: BuildListView()">...</div>
+   <readthedocs-filter-form>
+     <form>...</form>
+   </readthedocs-filter-form>
 
-This instantiates the new ``BuildListView``, and the model view observables,
-attributes, and methods can all be called/referenced from child elements in the
-``div``.
-
-.. seealso::
-   :js:class:`ApplicationView`
-      An overview of context nesting of data bindings
+The element finds the parts of the markup it uses with
+``querySelector()``, and template configuration like URLs is passed in using
+element attributes.
 
 Other resources
 ---------------
 
-:doc:`api/js/views`
-   API reference for existing Knockout views
+:doc:`api/js/webcomponents`
+   API reference for existing web components
 
 :doc:`resources`
  Resources on learning modern JavaScript

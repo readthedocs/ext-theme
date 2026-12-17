@@ -1,22 +1,30 @@
-import jquery from "jquery";
-import ko from "knockout";
 import { loadStripe } from "@stripe/stripe-js/dist/pure.esm.js";
 
-import { Registry } from "../application/registry";
+import { LightDOMElement } from "../application/elements";
 
-class StripeCheckoutView {
-  static view_name = "StripeCheckoutView";
+/**
+ * Gold membership checkout
+ *
+ * The form isn't submitted, this posts to an internal URL to create the Stripe
+ * checkout session and then redirects the user to Stripe Checkout.
+ *
+ * @property {String} stripeKey - Stripe publishable key
+ * @property {String} checkoutSessionUrl - URL to create the checkout session
+ * @property {String} csrfToken - CSRF token for the POST request
+ */
+export class GoldCheckoutElement extends LightDOMElement {
+  static properties = {
+    stripeKey: { type: String, attribute: "stripe-key" },
+    checkoutSessionUrl: { type: String, attribute: "checkout-session-url" },
+    csrfToken: { type: String, attribute: "csrf-token" },
+  };
 
-  constructor(config) {
-    this.stripeKey = config.stripeKey || "";
-    this.checkoutSessionUrl = config.checkoutSessionUrl || "";
-    this.csrfToken = config.csrfToken || "";
-
-    this.stripe = ko.observable();
-    this.stripeLoading = ko.observable(true);
-
-    this.priceId = ko.observable();
-
+  connectedCallback() {
+    super.connectedCallback();
+    this.form = this.querySelector(".ui.form");
+    this.querySelector("[type=submit]").addEventListener("click", () =>
+      this.createCheckoutSession(),
+    );
     this.initializeStripe();
   }
 
@@ -24,25 +32,18 @@ class StripeCheckoutView {
    * Load Stripe JS client dynamically
    *
    * The package installed through NPM is just a wrapper for the Stripe hosted
-   * JS, which is required for PCI compliance. We treat this similar to a Webpack
-   * dynamic import and wait to load the library until doing anything with it.
-   * The form element will appear disabled while the library is loading.
+   * JS, which is required for PCI compliance. The form element will appear
+   * disabled while the library is loading.
    */
   initializeStripe() {
     return loadStripe(this.stripeKey).then((stripe) => {
-      this.stripe(stripe);
-      this.stripeLoading(false);
+      this.stripe = stripe;
+      this.form.classList.remove("loading");
     });
   }
 
-  /**
-   * Click event handler for the Gold subscription form
-   *
-   * This posts to an internal URL to generate the Stripe checkout session and
-   * then redirects the user
-   */
   createCheckoutSession() {
-    this.stripeLoading(true);
+    this.form.classList.add("loading");
 
     fetch(this.checkoutSessionUrl, {
       method: "POST",
@@ -51,19 +52,19 @@ class StripeCheckoutView {
         "X-CSRFToken": this.csrfToken,
       },
       body: JSON.stringify({
-        priceId: this.priceId(),
+        priceId: this.querySelector("[name=level]").value,
       }),
     })
       .then((result) => {
-        this.stripeLoading(false);
+        this.form.classList.remove("loading");
         result.json().then((data) => {
-          this.stripe().redirectToCheckout({ sessionId: data.session_id });
+          this.stripe.redirectToCheckout({ sessionId: data.session_id });
         });
       })
-      .catch((err) => {
-        this.stripeLoading(false);
+      .catch(() => {
+        this.form.classList.remove("loading");
       });
   }
 }
 
-Registry.add_view(StripeCheckoutView);
+customElements.define("readthedocs-gold-checkout", GoldCheckoutElement);

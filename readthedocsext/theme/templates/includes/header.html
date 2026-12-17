@@ -17,15 +17,7 @@ active_item
 
 {% endcomment %}
 
-<div class="ui basic fitted attached segment"
-     data-bind="using: HeaderView()">
-
-  {# Pass Django template tag specific configuration into ``HeaderView`` #}
-  <script type="application/json" data-bind="jsonInit: config">
-    {
-      "api_projects_list_url": "{% url "projects-list" %}"
-    }
-  </script>
+<div class="ui basic fitted attached segment">
 
   <div class="ui container">
     <div class="ui middle aligned grid">
@@ -52,7 +44,7 @@ active_item
       {% block header_mobile_menu %}
         <div class="five wide mobile only right aligned column">
           <div class="ui wide dropdown"
-               data-bind="semanticui: {dropdown: {action: 'select'}}">
+               data-semanticui-dropdown='{"action": "select"}'>
             {# Ignore "avoid inline styles" rule. Don't use this hack, this should eventually be a CSS rule instead. #}
             {# djlint:off H021 #}
             <i class="fad fa-bars large icon" style="--fa-secondary-opacity: 0.8;"></i>
@@ -103,16 +95,17 @@ active_item
                 {% block header_menu_search %}
                   {% if request.user.is_authenticated %}
                     <div class="item">
-                      <div class="ui category search"
-                           data-bind="semanticui: {search: search_project_config()}">
-                        <div class="ui icon input">
-                          <input class="prompt"
-                                 type="text"
-                                 placeholder="{% trans "Search projects" %}">
-                          <i class="fa-duotone fa-search icon"></i>
+                      <readthedocs-project-search url="{% url "projects-list" %}">
+                        <div class="ui category search">
+                          <div class="ui icon input">
+                            <input class="prompt"
+                                   type="text"
+                                   placeholder="{% trans "Search projects" %}">
+                            <i class="fa-duotone fa-search icon"></i>
+                          </div>
+                          <div class="results"></div>
                         </div>
-                        <div class="results"></div>
-                      </div>
+                      </readthedocs-project-search>
                     </div>
                   {% endif %}
                 {% endblock header_menu_search %}
@@ -123,7 +116,7 @@ active_item
                       {# Extra divs for spacing #}
                       <div>
                         <div class="ui disabled wide dropdown circular basic icon button"
-                             data-bind="semanticui: {dropdown: {action: 'select', displayType: 'block'}}">
+                             data-semanticui-dropdown='{"action": "select", "displayType": "block"}'>
                           <i class="fa-solid fa-bell icon"></i>
                           {# TODO This feature doesn't do anything yet, see https://github.com/readthedocs/ext-theme/issues/16 #}
                           {% if False %}
@@ -148,7 +141,7 @@ active_item
                   {% if request.user.is_authenticated %}
                     <div class="item">
                       <div class="ui top right pointing wide dropdown"
-                           data-bind="semanticui: {dropdown: {action: 'select', displayType: 'block'}}">
+                           data-semanticui-dropdown='{"action": "select", "displayType": "block"}'>
                         <img class="ui avatar image"
                              alt="{% trans "User avatar" %}"
                              src="{% gravatar_url request.user.email 64 %}" />

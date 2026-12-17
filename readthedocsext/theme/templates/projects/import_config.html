@@ -10,7 +10,7 @@
 
   {# Both panes are direct children of the container below, so tabs are scoped and don't clash with the YAML sample tabs #}
   <div class="ui top attached tabular menu"
-       data-bind="semanticui: { tabmenu: { context: '#project-create-build-method', childrenOnly: true } }">
+       data-semanticui-tabmenu='{"context": "#project-create-build-method", "childrenOnly": true}'>
     <a class="active item" data-tab="readthedocs">
       <i class="fa-duotone fa-gears icon"></i>
       {% trans "Build on Read the Docs" %}
@@ -35,11 +35,11 @@
 
       <div class="ui basic fitted right aligned segment">
         <span>{% trans "Example configuration for:" %}</span>
-        <div class="ui inline dropdown" data-bind="semanticui: { dropdown: {}}">
+        <div class="ui inline dropdown" data-semanticui-dropdown='{}'>
           <span class="text">Sphinx</span>
           <i class="dropdown icon"></i>
           <div class="menu"
-               data-bind="semanticui: { tabmenu: { context: '#project-create-config-samples', childrenOnly: true } }">
+               data-semanticui-tabmenu='{"context": "#project-create-config-samples", "childrenOnly": true}'>
             <div class="item" data-tab="sphinx">Sphinx</div>
             <div class="item" data-tab="mkdocs">MkDocs</div>
             <div class="item" data-tab="pelican">Pelican</div>
@@ -305,9 +305,7 @@ build:
       </div>
 
       <div class="ui basic fitted right aligned segment">
-        <button data-bind="click: $root.show_modal('i-need-help')"
-                type="button"
-                class="ui button">{% trans "I need help" %}</button>
+        <button data-modal="i-need-help" type="button" class="ui button">{% trans "I need help" %}</button>
 
         <button class="ui primary button"
                 type="submit"
@@ -354,7 +352,7 @@ build:
       </div>
 
       <div class="ui basic fitted right aligned segment">
-        <button data-bind="click: $root.show_modal('i-need-help-direct-upload')"
+        <button data-modal="i-need-help-direct-upload"
                 type="button"
                 class="ui button">{% trans "I need help" %}</button>
 

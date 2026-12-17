@@ -30,18 +30,6 @@
 
 {% endcomment %}
 
-{% whitespaceless as form_data_bind %}
-  {% if data_bind %}
-    {{ data_bind }}
-  {% elif "data-bind" in field.field.widget.attrs.keys %}
-    {% for key, value in field.field.widget.attrs.items %}
-      {% if key == "data-bind" %}{{ value }}{% endif %}
-    {% endfor %}
-  {% else %}
-    semanticui: { dropdown: {}}
-  {% endif %}
-{% endwhitespaceless %}
-
 {% whitespaceless as field_classes %}
   ui long fluid selection search dropdown
   {% if field.field.widget.attrs.readonly %}read-only{% endif %}
@@ -49,9 +37,12 @@
   field
 {% endwhitespaceless %}
 
-{# Use Knockout data binding, or set ``data-semanticui-dropdown`` which causes Knockout to skip this element #}
+{% comment %}
+  Without ``use_data_binding``, the field is wrapped by a web component that
+  sets up the dropdown itself.
+{% endcomment %}
 <div class="{{ field_classes }}"
-     {% if field.field.widget.attrs.use_data_binding %} data-bind="{{ form_data_bind }}" {% else %} data-semanticui-dropdown="true" {% endif %}>
+     {% if field.field.widget.attrs.use_data_binding %}data-semanticui-dropdown='{}'{% else %}data-semanticui-dropdown="true"{% endif %}>
   {{ field.as_hidden }}
   <i class="dropdown icon"></i>
   <input class="search" tabindex="-1" />

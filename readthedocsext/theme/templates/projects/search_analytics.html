@@ -27,15 +27,15 @@
 
     {% include "projects/partials/edit/search_query_list.html" with objects=queries %}
 
-    <div data-bind="using: ProjectSearchAnalyticsView()">
+    <div>
       <h3 class="ui small header">
         {% trans "Overview" %}
         <div class="sub header">{% trans "For the last month" %}</div>
       </h3>
       {% if query_count_of_1_month.labels and query_count_of_1_month.int_data %}
-        <div class="ui loading segment" data-bind="css: {loading: is_loading}">
-          <canvas width="400" height="150" data-bind="chart: config"></canvas>
-          <script type="application/json" data-bind="jsonInit: config">
+        <readthedocs-chart class="ui loading segment">
+          <canvas width="400" height="150"></canvas>
+          <script type="application/json">
           {
             "type": "line",
             "data": {
@@ -63,7 +63,7 @@
             }
           }
           </script>
-        </div>
+        </readthedocs-chart>
       {% endif %}
     </div>
   </div>

@@ -27,7 +27,7 @@
 
   <div class="ui small icon buttons">
     {% if not object.primary %}
-      <div class="ui icon button" data-bind="click: $root.post_child_form">
+      <div class="ui icon button" data-submit-form>
         <i class="fa-solid fa-star icon"></i>
         <form action="{{ form_url }}" method="post">
           {% csrf_token %}
@@ -40,7 +40,7 @@
       </div>
     {% endif %}
     {% if not object.verified %}
-      <div class="ui icon button" data-bind="click: $root.post_child_form">
+      <div class="ui icon button" data-submit-form>
         <i class="fa-solid fa-refresh icon"></i>
         <form action="{{ form_url }}" method="post">
           {% csrf_token %}

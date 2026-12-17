@@ -18,23 +18,20 @@
   {% else %}
     {% trans "Add rule" as button_text %}
   {% endif %}
-  <form class="ui form"
-        method="post"
-        action="."
-        data-bind="using: ProjectAutomationRuleView()">
-    {% csrf_token %}
-    {% alter_field form.version_predefined_match_pattern data_bind="if: true, value: version_predefined_match_pattern" classes="manual select" %}
-    {% alter_field form.version_match_pattern data_bind="enable: is_version_match_pattern_visible" %}
-    {{ form|crispy }}
-    <div class="ui info visible message ko hidden"
-         data-bind="css: {hidden: !(is_all_versions() || is_semver_versions())}">
-      <span class="ko hidden" data-bind="css: {hidden: !is_all_versions()}">
-        {% trans "All versions will be matched by this rule." %}
-      </span>
-      <span class="ko hidden" data-bind="css: {hidden: !is_semver_versions()}">
-        {% trans "Versions incremented based on semantic versioning rules will be matched by this rule." %}
-      </span>
-    </div>
-    <input class="ui primary button" type="submit" value="{{ button_text }}">
-  </form>
+  <readthedocs-automation-rule-form>
+    <form class="ui form" method="post" action=".">
+      {% csrf_token %}
+      {% alter_field form.version_predefined_match_pattern classes="manual select" %}
+      {{ form|crispy }}
+      <div class="ui info message">
+        <span data-match="all-versions" hidden>
+          {% trans "All versions will be matched by this rule." %}
+        </span>
+        <span data-match="semver-versions" hidden>
+          {% trans "Versions incremented based on semantic versioning rules will be matched by this rule." %}
+        </span>
+      </div>
+      <input class="ui primary button" type="submit" value="{{ button_text }}">
+    </form>
+  </readthedocs-automation-rule-form>
 {% endblock project_edit_content %}

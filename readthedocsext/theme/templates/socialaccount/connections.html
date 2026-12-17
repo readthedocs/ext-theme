@@ -25,9 +25,9 @@
             You can connect your account with any of the following providers:
           {% endblocktrans %}
         </p>
-        <div class="ui relaxed list" data-bind="using: SocialAccountView()">
+        <readthedocs-login-methods class="ui relaxed list">
           {% include "socialaccount/snippets/provider_list.html" with process="connect" next="" %}
-        </div>
+        </readthedocs-login-methods>
       </div>
     </div>
     <div class="actions">

@@ -56,7 +56,7 @@
   {% if not object.has_installation %}
     <a class="ui button small"
        href="{{ object.installation_link }}"
-       data-bind="click: trackLinkClick"
+       data-track-window
        target="_blank"
        data-content="{% trans "You need to install our GitHub app on this repository in order to migrate this project" %}">
       {% trans "Install" %}

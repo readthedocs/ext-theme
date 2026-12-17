@@ -4,7 +4,7 @@
 {% load readthedocs_language_name starts_with from ext_theme_tags %}
 
 {% block chip_view_params %}
-  '{% url "projects-detail" project.slug %}'
+  url="{% url "projects-detail" project.slug %}"
 {% endblock chip_view_params %}
 
 {% block chip_url %}
@@ -69,7 +69,7 @@
       <div class="content">
         <div class="header">{% trans "Documentation" %}</div>
         <div class="description">
-          <a data-bind="text: urls.documentation, attr: { href: urls.documentation }"></a>
+          <a data-docs-url data-docs-url-text></a>
         </div>
       </div>
     </div>
@@ -79,7 +79,7 @@
 
 {% block popupcard_extra %}
   <div class="right floated">
-    <a data-bind="attr: { href: urls.documentation }">
+    <a data-docs-url>
       <i class="fad fa-book icon"></i>
       {% trans "View docs" %}
     </a>

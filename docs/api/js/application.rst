@@ -4,8 +4,4 @@ Main application
 .. js:autoclass:: Application
     :members:
 
-.. js:autoclass:: ApplicationView
-    :members:
-
-.. js:autoclass:: Registry
-    :members:
+.. autofunction:: ./application/actions.add_click_actions

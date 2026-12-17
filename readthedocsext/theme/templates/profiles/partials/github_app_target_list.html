@@ -79,11 +79,11 @@
        target="_blank"
        class="ui small button"
        data-content="{% blocktrans count count=object.repository_ids|length %}One repository requires installation{% plural %}{{ count }} repositories require installation{% endblocktrans %}"
-       data-bind="click: trackLinkClick">{% trans "Update" %}</a>
+       data-track-window>{% trans "Update" %}</a>
   {% else %}
     <a href="{{ object.link }}"
        target="_blank"
        class="ui small button"
-       data-bind="click: trackLinkClick">{% trans "Install" %}</a>
+       data-track-window>{% trans "Install" %}</a>
   {% endif %}
 {% endblock list_item_right_menu %}

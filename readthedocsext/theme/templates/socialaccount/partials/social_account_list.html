@@ -16,8 +16,7 @@
 {% endblock top_left_menu_items %}
 
 {% block create_button %}
-  <div class="ui green button"
-       data-bind="click: $root.show_modal('socialaccount-connections')">
+  <div class="ui green button" data-modal="socialaccount-connections">
     {% trans "Add new connection" %}
   </div>
 {% endblock create_button %}
