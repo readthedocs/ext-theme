@@ -40,6 +40,56 @@
 {% endblock list_placeholder_text %}
 
 {% block list_item_right_buttons %}
+  <div class="ui icon button"
+       data-bind="click: $root.show_modal('ssh-key-rotate-{{ object.pk }}')"
+       data-content="{% trans "Replace SSH key" %}">
+    <i class="fa-duotone fa-rotate icon"></i>
+
+    {% comment %}
+      This placement is important, as ``.ui.buttons`` uses :last-child, so we
+      can't place this after the last ``.ui.button``
+    {% endcomment %}
+    <div class="ui tiny modal" data-modal-id="ssh-key-rotate-{{ object.pk }}">
+      <div class="header">{% trans "Replace SSH key" %}</div>
+      <div class="content">
+        {% if rotation_updates_repository %}
+          <p>
+            {% blocktrans trimmed %}
+              We add a new key to your repository and check that it works before removing this one.
+              You need admin access to the repository.
+            {% endblocktrans %}
+          </p>
+          <p>
+            {% blocktrans trimmed %}
+              If other repositories use this key, like Git submodules, add the new key to them too.
+            {% endblocktrans %}
+          </p>
+        {% else %}
+          <p>
+            {% blocktrans trimmed %}
+              We replace this key with a new one. You add the new key to your repository.
+            {% endblocktrans %}
+          </p>
+          <div class="ui warning message">
+            {% blocktrans trimmed %}
+              This key stops working right away.
+              Builds that need it fail until you add the new key to your repository.
+            {% endblocktrans %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="actions">
+        <form method="post"
+              action="{% url "projects_keys_rotate" project.slug object.pk %}">
+          {% csrf_token %}
+          <div class="ui cancel button">{% trans "Cancel" %}</div>
+          <input class="ui primary button"
+                 type="submit"
+                 value="{% trans "Replace SSH key" %}">
+        </form>
+      </div>
+    </div>
+  </div>
 {% endblock list_item_right_buttons %}
 
 {% block list_item_icon %}
