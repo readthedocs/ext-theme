@@ -173,7 +173,7 @@
     </div>
   {% endif %}
 
-  {# The settings that matter most. The line under each title is its current value, and the right side holds the next thing to do, if any. #}
+  {# The settings that matter most. The line under each title is its current value. The right side always has a button: the next thing to do, or a plain link to the setting. #}
   <h3 class="ui small header">{% trans "Important settings" %}</h3>
   <table class="ui very basic compact stacking table">
     <tbody>
@@ -204,6 +204,8 @@
           {% if not project.remote_repository and not project.repo %}
             <a class="ui basic primary label"
                href="{% url "projects_edit" project.slug %}">{% trans "Connect a repository" %}</a>
+          {% else %}
+            <a class="ui basic label" href="{% url "projects_edit" project.slug %}">{% trans "Change repository" %}</a>
           {% endif %}
         </td>
       </tr>
@@ -222,7 +224,7 @@
                   {% elif project.is_direct_upload %}
                     {% trans "None" %}
                   {% else %}
-                    {% trans "None, pushing to your repository doesn't trigger a build" %}
+                    {% trans "None, pushes don't trigger a build" %}
                   {% endif %}
                 </div>
               </div>
@@ -232,6 +234,9 @@
             {% if not integration %}
               <a class="ui basic primary label"
                  href="{% url "projects_integrations" project.slug %}">{% trans "Add an integration" %}</a>
+            {% else %}
+              <a class="ui basic label"
+                 href="{% url "projects_integrations" project.slug %}">{% trans "Manage integrations" %}</a>
             {% endif %}
           </td>
         </tr>
@@ -262,14 +267,16 @@
           </div>
         </td>
         <td class="right aligned collapsing">
-          {% if project.is_direct_upload %}
-          {% elif project.n_consecutive_failed_builds %}
+          {% if project.n_consecutive_failed_builds and not project.is_direct_upload %}
             {# The settings form has the option to turn them back on #}
             <a class="ui basic orange label"
                href="{% url "projects_edit" project.slug %}">{% trans "Re-enable builds" %}</a>
-          {% elif project.skip %}
+          {% elif project.skip and not project.is_direct_upload %}
             {# Only Read the Docs staff can lift this one #}
             <a class="ui basic orange label" href="{% url "support" %}">{% trans "Contact support" %}</a>
+          {% else %}
+            <a class="ui basic label"
+               href="{% url "builds_project_list" project.slug %}">{% trans "View builds" %}</a>
           {% endif %}
         </td>
       </tr>
@@ -285,9 +292,9 @@
                   <a href="{% url "projects_pull_requests" project.slug %}">{% trans "Pull request builds" %}</a>
                   <div class="sub header">
                     {% if project.external_builds_enabled %}
-                      {% trans "Enabled, each pull request gets a preview of your documentation" %}
+                      {% trans "Enabled" %}
                     {% else %}
-                      {% trans "Disabled, pull requests don't get a preview of your documentation" %}
+                      {% trans "Disabled" %}
                     {% endif %}
                   </div>
                 </div>
@@ -297,6 +304,9 @@
               {% if not project.external_builds_enabled %}
                 <a class="ui basic primary label"
                    href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request builds" %}</a>
+              {% else %}
+                <a class="ui basic label"
+                   href="{% url "projects_pull_requests" project.slug %}">{% trans "Configure pull request builds" %}</a>
               {% endif %}
             </td>
           </tr>
@@ -313,11 +323,11 @@
                 <a href="{% url "projects_pull_requests" project.slug %}">{% trans "Pull request comments" %}</a>
                 <div class="sub header">
                   {% if setup_steps.pull_request_comments %}
-                    {% trans "Enabled, a comment on each pull request shows the files changed" %}
+                    {% trans "Enabled" %}
                   {% elif project.is_github_app_project %}
-                    {% trans "Disabled, pull requests don't get a comment with the files changed" %}
+                    {% trans "Disabled" %}
                   {% else %}
-                    {% trans "Disabled, only the GitHub App can comment on pull requests" %}
+                    {% trans "Disabled, requires the GitHub App" %}
                   {% endif %}
                 </div>
               </div>
@@ -325,6 +335,8 @@
           </td>
           <td class="right aligned collapsing">
             {% if setup_steps.pull_request_comments %}
+              <a class="ui basic label"
+                 href="{% url "projects_pull_requests" project.slug %}">{% trans "Configure pull request comments" %}</a>
             {% elif project.is_github_app_project %}
               <a class="ui basic primary label"
                  href="{% url "projects_pull_requests" project.slug %}">{% trans "Enable pull request comments" %}</a>
@@ -362,6 +374,8 @@
         </td>
         <td class="right aligned collapsing">
           {% if project.canonical_custom_domain %}
+            <a class="ui basic label"
+               href="{% url "projects_domains" project.slug %}">{% trans "Manage domains" %}</a>
           {% elif custom_domains_enabled %}
             <a class="ui basic primary label"
                href="{% url "projects_domains" project.slug %}">{% trans "Use your own domain" %}</a>
@@ -399,6 +413,9 @@
               {% if not project.teams.exists %}
                 <a class="ui basic primary label"
                    href="{% url "organization_team_list" organization.slug %}">{% trans "Add this project to a team" %}</a>
+              {% else %}
+                <a class="ui basic label"
+                   href="{% url "organization_team_list" organization.slug %}">{% trans "Manage teams" %}</a>
               {% endif %}
             </td>
           </tr>
@@ -412,9 +429,9 @@
                 <a href="{% url "projects_users" project.slug %}">{% trans "Maintainers" %}</a>
                 <div class="sub header">
                   {% blocktrans trimmed count users=project.users.count %}
-                    {{ users }} maintainer can change this project
+                    {{ users }} maintainer
                   {% plural %}
-                    {{ users }} maintainers can change this project
+                    {{ users }} maintainers
                   {% endblocktrans %}
                 </div>
               </div>
@@ -424,6 +441,8 @@
             {% if project.users.count == 1 %}
               <a class="ui basic primary label"
                  href="{% url "projects_users" project.slug %}">{% trans "Invite a maintainer" %}</a>
+            {% else %}
+              <a class="ui basic label" href="{% url "projects_users" project.slug %}">{% trans "Manage maintainers" %}</a>
             {% endif %}
           </td>
         </tr>
