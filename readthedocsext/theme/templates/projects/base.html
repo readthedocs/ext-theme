@@ -5,8 +5,12 @@
 {% endblock header %}
 
 {% block notifications %}
-  {# Project specific notifications only #}
-  {% if project %}
+  {% comment %}
+    Project specific notifications only. The API only returns these to project admins,
+    so skip the request for anonymous users. This checks for a logged in user
+    instead of ``is_admin`` to avoid an extra query on every project page.
+  {% endcomment %}
+  {% if project and request.user.is_authenticated %}
     <readthedocs-notification-list url="{% url "projects-notifications-list" project.slug %}"
                                    csrf-token="{{ csrf_token }}"
                                    class="ui basic segment relaxed list">
