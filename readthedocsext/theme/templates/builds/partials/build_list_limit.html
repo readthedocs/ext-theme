@@ -1,0 +1,12 @@
+{% load trans blocktrans from i18n %}
+
+{# Logged out users only get the most recent builds, ``max_builds`` is set when there are older ones. #}
+{% if max_builds %}
+  {% url "account_login" as url_login %}
+  <div class="ui info message">
+    {% blocktrans trimmed with max_builds=max_builds %}
+      Only the {{ max_builds }} most recent builds are available here.
+    {% endblocktrans %}
+    <a href="{{ url_login }}?next={{ request.get_full_path|urlencode:"" }}">{% trans "Log in to see older builds" %}</a>.
+  </div>
+{% endif %}
