@@ -1,6 +1,7 @@
 {% extends "profiles/base_edit.html" %}
 
 {% load trans blocktrans from i18n %}
+{% load projects_on_old_github_integration from readthedocs.socialaccounts %}
 
 {% block title %}
   {% trans "Connected services" %}
@@ -13,6 +14,23 @@
 {% endblock profile_admin_social_accounts %}
 
 {% block edit_content %}
+  {% with pending=request.user|projects_on_old_github_integration %}
+    {% if pending %}
+      <div class="ui warning message">
+        {% url "migrate_to_github_app" as migrate_url %}
+        {% blocktrans trimmed count count=pending %}
+          One of your projects still uses our old GitHub integration.
+          <a href="{{ migrate_url }}">Migrate it to our GitHub App</a>
+          to get features like the build overview comment on pull requests.
+        {% plural %}
+          {{ count }} of your projects still use our old GitHub integration.
+          <a href="{{ migrate_url }}">Migrate them to our GitHub App</a>
+          to get features like the build overview comment on pull requests.
+        {% endblocktrans %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
   {% include "socialaccount/partials/social_account_list.html" with objects=form.accounts %}
 
   <div class="ui tiny modal" data-modal-id="socialaccount-connections">

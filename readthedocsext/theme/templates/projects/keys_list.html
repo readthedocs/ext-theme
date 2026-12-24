@@ -1,12 +1,29 @@
 {% extends "projects/project_edit_base.html" %}
 
-{% load i18n %}
+{% load trans blocktrans from i18n %}
 
-{% block title %}{{ project.name }} - {% trans "SSH keys" %}{% endblock %}
+{% block title %}
+  {{ project.name }} - {% trans "SSH keys" %}
+{% endblock title %}
 
-{% block project_keys_active %}active{% endblock %}
-{% block project_edit_content_header %}{% trans "SSH keys" %}{% endblock %}
+{% block project_keys_active %}
+  active
+{% endblock project_keys_active %}
+{% block project_edit_content_header %}
+  {% trans "SSH keys" %}
+{% endblock project_edit_content_header %}
 
 {% block project_edit_content %}
+  {% if project.remote_repository.vcs_provider == "github" %}
+    <div class="ui info message">
+      {% url "migrate_to_github_app" as migrate_url %}
+      {% blocktrans trimmed %}
+        Projects connected to our GitHub App don't need an SSH key,
+        the app clones your repository with a temporary token.
+        <a href="{{ migrate_url }}">Migrate this project to our GitHub App</a>.
+      {% endblocktrans %}
+    </div>
+  {% endif %}
+
   {% include "projects/partials/edit/keys_list.html" with objects=corporateprofile_list %}
-{% endblock %}
+{% endblock project_edit_content %}
