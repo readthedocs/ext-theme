@@ -20,7 +20,7 @@
 
 {% block create_button %}
   {# Note: for better performance, avoid multiple admin checks. Call this include with `is_org_admin` #}
-  {% if is_org_admin is not None and is_org_admin or request.user|is_admin:organization %}
+  {% if is_org_admin or is_org_admin is None and request.user|is_admin:organization %}
     {% url "organization_team_member_add" organization.slug team.slug as create_url %}
     {% trans "Invite member" as create_text %}
     {% include "includes/crud/create_button.html" with url=create_url text=create_text %}
@@ -38,7 +38,7 @@
 {% endblock list_placeholder_header_empty %}
 {% block list_placeholder_text_empty %}
   {# Note: for better performance, avoid multiple admin checks. Call this include with `is_org_admin` #}
-  {% if is_org_admin is not None and is_org_admin or request.user|is_admin:organization %}
+  {% if is_org_admin or is_org_admin is None and request.user|is_admin:organization %}
     {% url "organization_team_member_add" organization.slug team.slug as create_url %}
     <a href="{{ create_url }}" class="ui primary button">
       {% trans "Invite member" %}
@@ -48,7 +48,7 @@
 
 {% block list_item_right_buttons %}
   {# Note: for better performance, avoid multiple admin checks. Call this include with `is_team_admin` #}
-  {% if is_team_admin is not None and is_team_admin or request.user|org_owner:team %}
+  {% if is_team_admin or is_team_admin is None and request.user|org_owner:team %}
     {% url "organization_team_member_delete" organization.slug team.slug object.pk as form_url %}
     {% trans "Remove member" as action_text %}
     {# ``object`` is sometimes a :py:class:`TeamMember` and sometimes a :py:class:`User`, but these attributes match on both #}
