@@ -1,7 +1,7 @@
 {% load blocktrans trans from i18n %}
 {% load is_admin from privacy_tags %}
 {% load gravatar_url from gravatar %}
-{% load get_spam_score readthedocs_language_name readthedocs_language_name_local starts_with from ext_theme_tags %}
+{% load capped_count get_spam_score readthedocs_language_name readthedocs_language_name_local starts_with from ext_theme_tags %}
 {% load get_project_active_versions from projects_tags %}
 
 {% comment %}
@@ -216,7 +216,7 @@ collapsed, to save visual space and can be expanded with the right label.
       </a>
       <a class="item {{ builds_active }}" href="{{ project.get_builds_url }}">
         {% trans "Builds" %}
-        <span class="ui tiny teal circular label">{{ project.builds.count }}</span>
+        <span class="ui tiny teal circular label">{{ project.builds.all|capped_count:500 }}</span>
       </a>
       <div class="right menu">
         {# Show top-level view docs button on non-build pages with a good build #}
