@@ -237,6 +237,19 @@ def is_empty(value):
     return not value
 
 
+@register.filter
+def capped_count(queryset, limit):
+    """
+    Count a queryset up to ``limit``, shown like "500+" when there are more.
+
+    The database stops counting at the limit, unlike ``queryset.count``.
+    """
+    count = queryset.order_by().values("pk")[: limit + 1].count()
+    if count > limit:
+        return f"{limit}+"
+    return count
+
+
 @register.simple_block_tag
 def whitespaceless(content):
     return re.sub(r"\s+", " ", content).lstrip().rstrip()
